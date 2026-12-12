@@ -1,0 +1,1060 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2d6a3e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Beetplaner">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Beetplaner Garten</title>
+<style>
+html{-webkit-text-size-adjust:100%;color-scheme:light}
+body{margin:0}
+/* Layout: Seitenleiste (Beete, Pflanzen) | Zeichenfläche mit Zeitleiste | Eigenschaften. Beete sind Erde-Rechtecke, Bereiche sind getönte Pflanzflächen. */
+:root{
+  --bg:#f2f5ef; --surface:#ffffff; --surface2:#e8eee3; --fg:#1c261e; --muted:#5a695d; --line:#d0d9cb;
+  --accent:#2d6a3e; --accent-fg:#ffffff; --accent-soft:#d8ead9;
+  --soil:#dcc7a4; --soil-line:#8c6c3f; --ground:#e3eadb; --grid:rgba(60,80,60,.14); --grid-strong:rgba(60,80,60,.32);
+  --warn:#b3261e; --warn-soft:#f9dedc; --rl:48%; --rs:34%;
+  --font-body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111712; --surface:#1a221b; --surface2:#243026; --fg:#e3eae1; --muted:#9aa99c; --line:#33423a;
+  --accent:#7fc48f; --accent-fg:#0e1a11; --accent-soft:#25402b;
+  --soil:#5b4b34; --soil-line:#a98c5e; --ground:#172019; --grid:rgba(200,230,200,.10); --grid-strong:rgba(200,230,200,.26);
+  --warn:#ff8f86; --warn-soft:#4a2421; --rl:58%; --rs:66%; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111712; --surface:#1a221b; --surface2:#243026; --fg:#e3eae1; --muted:#9aa99c; --line:#33423a;
+  --accent:#7fc48f; --accent-fg:#0e1a11; --accent-soft:#25402b;
+  --soil:#5b4b34; --soil-line:#a98c5e; --ground:#172019; --grid:rgba(200,230,200,.10); --grid-strong:rgba(200,230,200,.26);
+  --warn:#ff8f86; --warn-soft:#4a2421; --rl:58%; --rs:66%; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.2}
+h1{font-size:22px;letter-spacing:-.01em}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:8px}
+h3{font-size:16px;margin-bottom:6px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+button,input,select,textarea{font:inherit;color:var(--fg)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
+.btn:hover{border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+.btn.active{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.danger.armed{background:var(--warn);color:var(--surface)}
+input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0;max-width:100%}
+input[type=range]{padding:0;width:100%;accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.top .grow{flex:1 1 auto}
+.tabs{display:flex;gap:4px}
+.status{font-size:12px;color:var(--muted)}
+.app{display:grid;grid-template-columns:262px minmax(0,1fr) 304px;gap:14px;align-items:start;margin-top:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
+.cvwrap{background:var(--ground);border-radius:6px}
+svg.cv{display:block;width:100%;height:auto;max-height:72vh;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--font-body)}
+svg.cv.t-plant,svg.cv.t-sketch{cursor:crosshair}
+.gridline{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
+.gridline.strong{stroke:var(--grid-strong)}
+.world{fill:none;stroke:var(--grid-strong);stroke-width:1;vector-effect:non-scaling-stroke}
+.bed{fill:var(--soil);stroke:var(--soil-line);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:move}
+svg.t-plant .bed,svg.t-sketch .bed{cursor:crosshair}
+.bed.sel{stroke:var(--accent);stroke-width:3}
+.bedname{fill:var(--fg);font-weight:600;pointer-events:none}
+.bedsub{fill:var(--muted);pointer-events:none}
+.reg{fill:hsl(var(--h) 52% var(--rl) / .42);stroke:hsl(var(--h) 45% var(--rs));stroke-width:1.25;vector-effect:non-scaling-stroke;cursor:move}
+svg.t-plant .reg{cursor:crosshair}
+.reg.sel{stroke:var(--accent);stroke-width:2.5}
+.reg.bad{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 3}
+.reg.zero{fill:var(--warn-soft);stroke:var(--warn)}
+.reg.draft{stroke-dasharray:5 3;fill:hsl(var(--h) 52% var(--rl) / .3);pointer-events:none}
+.reg.ghost{fill:none;stroke-dasharray:3 4;stroke-width:1;opacity:.55}
+.emo,.dot,.lbl,.ruler{pointer-events:none}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.dot{fill:hsl(var(--h) 55% var(--rs))}
+.lbl{fill:var(--fg);font-weight:600;paint-order:stroke;stroke:var(--soil);stroke-width:3px;stroke-linejoin:round}
+.ruler{fill:var(--muted)}
+.handle{fill:var(--surface);stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.sketch{fill:var(--accent-soft);fill-opacity:.6;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 3;vector-effect:non-scaling-stroke;pointer-events:none}
+.list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;border:1px solid transparent;background:none;text-align:left;width:100%}
+.item:hover{background:var(--surface2)}
+.item.active{background:var(--accent-soft);border-color:var(--accent)}
+.item .ic{font-size:18px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.item .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .mt{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.iconbtn{border:none;background:none;padding:3px 5px;border-radius:5px;color:var(--muted)}
+.iconbtn:hover{background:var(--surface2);color:var(--fg)}
+.row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
+.field input,.field select{font-size:14px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:8px 0}
+.fields .wide{grid-column:1/-1}
+.big{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--accent);line-height:1.15}
+.warn{color:var(--warn);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:5px 10px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:none}
+.seg button.on{background:var(--accent-soft);font-weight:600}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13px}
+dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;text-align:right}
+table.tot{width:100%;border-collapse:collapse;font-size:13px}
+table.tot td{padding:3px 4px;border-bottom:1px solid var(--line)}
+table.tot td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sep{height:1px;background:var(--line);margin:12px 0;border:none}
+.tl-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.months{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 2px}
+#gantt svg{display:block;width:100%;height:auto;font-family:var(--font-body)}
+.gbar{fill:hsl(var(--h) 52% var(--rl))}
+.gbar.grow{opacity:.45}
+.gbar.anz{fill:none;stroke:hsl(var(--h) 45% var(--rs));stroke-dasharray:3 2;stroke-width:1.2}
+.gtxt{fill:var(--fg);font-size:12.5px}
+.gmon{stroke:var(--grid-strong);stroke-width:1}
+.gmont{fill:var(--muted);font-size:11px}
+.gst{stroke:var(--warn);stroke-width:2}
+.gbad{fill:var(--warn)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20;max-width:90vw}
+dialog{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+@media (max-width:1100px){.app{grid-template-columns:250px minmax(0,1fr)}.app .inspector{grid-column:1/-1}}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.app .stack.main{order:-1}.fields{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+svg.cv.t-pan{cursor:grab}
+.toolbar select{max-width:210px}
+.toolbar .sp{flex:1 1 auto}
+.btn.sq{min-width:36px;justify-content:center;font-weight:700}
+@media (max-width:760px){.btn,.toolbar select,.seg button{min-height:40px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Beetplaner Garten</h1>
+  <div class="tabs" role="tablist" aria-label="Ansicht">
+    <button class="btn" id="tabGarden" role="tab">Garten</button>
+    <button class="btn" id="tabBed" role="tab">Beet bearbeiten</button>
+  </div>
+  <span class="grow"></span>
+  <span class="status" id="saveState" aria-live="polite"></span>
+  <button class="btn" id="btnData">Sichern / Laden</button>
+</header>
+
+<div class="app">
+  <aside class="stack side">
+    <section class="panel" aria-labelledby="hBeete">
+      <h2 id="hBeete">Beete</h2>
+      <ul class="list" id="bedList"></ul>
+      <hr class="sep">
+      <form id="bedForm" class="row" autocomplete="off">
+        <label class="field" style="flex:1 1 100%">Neues Beet<input id="nbName" placeholder="Name, z. B. Hochbeet" required></label>
+        <label class="field" style="flex:1 1 70px">Länge (m)<input id="nbL" type="number" min="0.4" max="30" step="0.05" value="2" required></label>
+        <label class="field" style="flex:1 1 70px">Breite (m)<input id="nbW" type="number" min="0.4" max="30" step="0.05" value="1" required></label>
+        <button class="btn primary" type="submit" style="flex:1 1 100%;justify-content:center">Beet anlegen</button>
+      </form>
+      <hr class="sep">
+      <div class="row">
+        <label class="field" style="flex:1 1 70px">Garten Breite (m)<input id="gwIn" type="number" min="3" max="60" step="0.5"></label>
+        <label class="field" style="flex:1 1 70px">Garten Tiefe (m)<input id="ghIn" type="number" min="3" max="60" step="0.5"></label>
+      </div>
+    </section>
+    <section class="panel" aria-labelledby="hPfl">
+      <h2 id="hPfl">Pflanzen</h2>
+      <input id="plSearch" type="search" placeholder="Suchen" aria-label="Pflanzen suchen" style="width:100%;margin-bottom:8px">
+      <ul class="list" id="plantList"></ul>
+      <button class="btn" id="newPlant" style="margin-top:8px;width:100%;justify-content:center">Neue Sorte</button>
+    </section>
+  </aside>
+
+  <main class="stack main">
+    <section class="panel">
+      <div class="toolbar" id="toolbar"></div>
+      <p class="hint" id="hint"></p>
+      <div class="cvwrap"><svg id="cv" class="cv" role="img" aria-label="Gartenplan"></svg></div>
+    </section>
+    <section class="panel" aria-labelledby="hTl">
+      <div class="tl-head">
+        <h2 id="hTl" style="margin:0">Zeitverlauf</h2>
+        <label><input type="checkbox" id="useS"> Nur zeigen, was am Stichtag im Beet steht</label>
+        <strong id="sdate"></strong>
+      </div>
+      <input type="range" id="srange" min="1" max="365" step="1" aria-label="Stichtag im Jahr">
+      <div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mär</span><span>Apr</span><span>Mai</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Dez</span></div>
+      <div id="gantt" style="margin-top:10px"></div>
+    </section>
+  </main>
+
+  <aside class="panel inspector" id="insp" aria-live="polite"></aside>
+</div>
+
+<dialog id="dlg">
+  <h3>Sichern und Laden</h3>
+  <p class="muted small">Der Plan wird automatisch gespeichert. Hier kannst du ihn zusätzlich als Datei sichern oder einen gesicherten Plan laden.</p>
+  <textarea id="dlgText" aria-label="Plan als Text" spellcheck="false"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button class="btn" id="dlgSave">Als Datei speichern</button>
+    <button class="btn" id="dlgCopy">Kopieren</button>
+    <label class="btn" style="cursor:pointer">Datei wählen<input type="file" id="dlgFile" accept=".json,application/json" hidden></label>
+    <button class="btn primary" id="dlgLoad">Aus Text laden</button>
+    <span class="grow"></span>
+    <button class="btn" id="dlgClose">Schließen</button>
+  </div>
+  <p class="small warn" id="dlgMsg" style="min-height:1.4em;margin:8px 0 0"></p>
+</dialog>
+<div id="toast" hidden></div>
+
+<script>
+(() => {
+'use strict';
+const LS_KEY = 'beetplaner-garten-v1';
+const NS = 'http://www.w3.org/2000/svg';
+const DAY = 864e5;
+const $ = (s, r = document) => r.querySelector(s);
+
+/* ---------- kleine DOM-Helfer (Texte nur über textContent) ---------- */
+function setAttrs(e, a) {
+  if (!a) return;
+  for (const k in a) {
+    const v = a[k];
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'value') e.value = v;
+    else if (k === 'checked') e.checked = !!v;
+    else if (k === 'disabled') e.disabled = !!v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+}
+function add(e, kids) { for (const c of kids.flat()) { if (c == null || c === false) continue; e.append(c.nodeType ? c : document.createTextNode(String(c))); } }
+const h = (tag, a, ...k) => { const e = document.createElement(tag); setAttrs(e, a); add(e, k); return e; };
+const sv = (tag, a, ...k) => { const e = document.createElementNS(NS, tag); setAttrs(e, a); add(e, k); return e; };
+
+/* ---------- Datum ---------- */
+const pad2 = n => String(n).padStart(2, '0');
+const toD = iso => { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const toISO = t => new Date(t).toISOString().slice(0, 10);
+const addDays = (iso, n) => toISO(toD(iso) + n * DAY);
+const fmtD = iso => { const d = new Date(toD(iso)); return pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.'; };
+const fmtDY = iso => fmtD(iso) + new Date(toD(iso)).getUTCFullYear();
+const daysInYear = y => ((y % 4 === 0 && y % 100 !== 0) || y % 400 === 0) ? 366 : 365;
+const nf = (n, d = 1) => Number(n).toLocaleString('de-DE', { maximumFractionDigits: d });
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const snap = (v, g) => Math.round(v / g) * g;
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+/* ---------- Daten ---------- */
+// Art, Sorte, Icon, Abstand in der Reihe (cm), Reihenabstand (cm), Pflanzung/Aussaat (MM-TT), Tage bis Ernte, Erntedauer (Tage), Anzucht-Vorlauf (Wochen)
+const PLANTS0 = [
+  ['Zucchini', 'Latino F1', '🥒', 80, 100, '05-18', 50, 60, 4],
+  ['Kürbis', 'Crown Prince F1', '🎃', 100, 150, '05-18', 110, 30, 4],
+  ['Paprika/Chili', 'Picasso F1 (Cayenne)', '🌶️', 50, 60, '05-19', 80, 60, 10],
+  ['Tomate', 'Gourmansun PhR F1', '🍊', 40, 80, '05-15', 75, 70, 8],
+  ['Tomate', 'Appleberry Red PhR F1', '🍅', 40, 80, '05-15', 70, 70, 8],
+  ['Mais', 'Tasty Sweet F1', '🌽', 30, 50, '05-15', 100, 14, 0],
+  ['Buschbohne', 'Maxi', '🌱', 8, 40, '05-20', 60, 30, 0],
+  ['Grünkohl', 'Westlandse Winter BIO', '🥬', 50, 50, '06-29', 150, 90, 5],
+  ['Spitzkohl', 'Caraflex F1', '🍏', 40, 50, '05-06', 70, 21, 5],
+  ['Zuckererbse', 'Sweet Horizon', '🟢', 5, 40, '03-20', 75, 21, 0],
+  ['Physalis', 'Schönbrunner Gold', '🏮', 60, 80, '05-17', 100, 45, 9],
+  ['Salat', 'Merveille des 4 saisons BIO', '🥗', 30, 30, '04-29', 50, 14, 4],
+  ['Basilikum', 'Genoveser', '🌿', 20, 25, '05-18', 40, 90, 4],
+  ['Möhre', 'Caravel F1', '🥕', 5, 25, '04-15', 100, 45, 0],
+  ['Chinakohl', 'Manoko F1', '🤍', 40, 50, '08-10', 60, 21, 3],
+  ['Kohlrabi', 'Superschmelz BIO', '🍐', 30, 35, '04-29', 90, 21, 4],
+  ['Zucchini', 'Bananowy Song F1', '🍌', 80, 100, '05-23', 50, 60, 4],
+  ['Blumenkohl', 'Concept F1', '🥦', 50, 60, '05-20', 80, 14, 5],
+  ['Kapuzinerkresse', 'Baby Orange', '🌼', 30, 40, '05-10', 60, 90, 0],
+  ['Spinat', 'Spinat (Frühjahr)', '🍃', 5, 25, '03-15', 45, 14, 0],
+  ['Radieschen', 'Radieschen (Standard)', '🔴', 4, 15, '04-01', 28, 14, 0],
+  ['Pflücksalat', 'Pflücksalat (Standard)', '🍀', 20, 25, '04-15', 45, 30, 0],
+  ['Feldsalat', 'Feldsalat (Standard)', '🌾', 5, 15, '09-05', 60, 120, 0],
+];
+const BEDS0 = [
+  ['LZ1', 40, 40, 240, 120], ['LZ2', 40, 200, 240, 120], ['LW1', 40, 380, 210, 120], ['LW2', 40, 540, 210, 120],
+  ['Tomatenhaus', 40, 720, 160, 80], ['Rechtszaun', 420, 40, 350, 100], ['Rechtsweg', 420, 180, 200, 100],
+  ['Rechtsmitte1', 420, 320, 200, 100], ['Rechtsmitte2', 420, 460, 200, 100], ['Rechtstunnel', 420, 600, 200, 100],
+  ['Rechtsnebentunnel', 680, 600, 100, 100],
+];
+function defaultState() {
+  const year = 2027;
+  const plants = PLANTS0.map((a, i) => ({ id: 'p' + (i + 1), art: a[0], sorte: a[1], icon: a[2], inRow: a[3], rowDist: a[4], plant: a[5], days: a[6], harvest: a[7], weeks: a[8], hue: (i * 47 + 25) % 360 }));
+  const beds = BEDS0.map(b => ({ id: 'b_' + b[0], name: b[0], x: b[1], y: b[2], w: b[3], h: b[4] }));
+  const pid = s => plants.find(p => p.sorte === s).id;
+  const reg = (bed, sorte, x, y, w, h, start) => {
+    const p = plants.find(q => q.sorte === sorte);
+    return { id: 'r' + uid(), bedId: 'b_' + bed, plantId: p.id, x, y, w, h, start: start || (year + '-' + p.plant), dir: 'auto', inRow: null, rowDist: null };
+  };
+  const regions = [
+    reg('LZ1', 'Spinat (Frühjahr)', 0, 0, 120, 120),
+    reg('LZ1', 'Appleberry Red PhR F1', 0, 0, 120, 120),
+    reg('LZ1', 'Feldsalat (Standard)', 0, 0, 120, 120, year + '-10-10'),
+    reg('LZ1', 'Radieschen (Standard)', 120, 0, 120, 120),
+    reg('LZ1', 'Maxi', 120, 0, 120, 120),
+    reg('LZ1', 'Feldsalat (Standard)', 120, 0, 120, 120),
+    reg('Tomatenhaus', 'Gourmansun PhR F1', 0, 0, 80, 80),
+    reg('Tomatenhaus', 'Appleberry Red PhR F1', 80, 0, 80, 80),
+  ];
+  void pid;
+  return { v: 1, year, gw: 900, gh: 850, plants, beds, regions, useStichtag: true, stichtag: year + '-07-01', example: true, updatedAt: 0 };
+}
+function loadLocal() {
+  try { const t = localStorage.getItem(LS_KEY); if (t) { const s = JSON.parse(t); if (valid(s)) return s; } } catch (e) { /* ohne Speicher weiter */ }
+  return null;
+}
+function valid(s) { return s && Array.isArray(s.beds) && Array.isArray(s.plants) && Array.isArray(s.regions) && s.year && s.gw && s.gh; }
+
+let state = loadLocal() || defaultState();
+
+const ui = { view: 'garden', bedId: null, selBed: null, selReg: null, tool: 'select', plantId: null, inspPlant: null, search: '', draft: null, drag: null, zoom: 1, panX: 0, panY: 0, base: [0, 0, 1, 1], zKey: '', pinch: null };
+const pointers = new Map();
+
+/* ---------- Zugriff ---------- */
+const bedById = id => state.beds.find(b => b.id === id);
+const plantById = id => state.plants.find(p => p.id === id);
+const regById = id => state.regions.find(r => r.id === id);
+const regionsOf = bedId => state.regions.filter(r => r.bedId === bedId);
+const pname = p => p.sorte.toLowerCase().startsWith(p.art.toLowerCase()) ? p.sorte : p.art + ' ' + p.sorte;
+
+/* ---------- Berechnung ---------- */
+function layoutOf(r) {
+  const p = plantById(r.plantId);
+  const inRow = +r.inRow || p.inRow, rowDist = +r.rowDist || p.rowDist;
+  let dir = r.dir || 'auto';
+  if (dir === 'auto') dir = r.w >= r.h ? 'x' : 'y';
+  const along = dir === 'x' ? r.w : r.h, across = dir === 'x' ? r.h : r.w;
+  const per = Math.floor(along / inRow + 1e-6), rows = Math.floor(across / rowDist + 1e-6);
+  const total = per > 0 && rows > 0 ? per * rows : 0;
+  const pts = [];
+  if (total) {
+    const mA = (along - per * inRow) / 2, mC = (across - rows * rowDist) / 2;
+    for (let j = 0; j < rows; j++) for (let i = 0; i < per; i++) {
+      const a = mA + (i + .5) * inRow, c = mC + (j + .5) * rowDist;
+      pts.push(dir === 'x' ? { x: r.x + a, y: r.y + c } : { x: r.x + c, y: r.y + a });
+    }
+  }
+  return { pts, per, rows, total, inRow, rowDist, dir };
+}
+function period(r) {
+  const p = plantById(r.plantId);
+  const s = toD(r.start), hf = s + p.days * DAY, e = hf + p.harvest * DAY, a = s - p.weeks * 7 * DAY;
+  return { s, hf, e, a };
+}
+function isActive(r) {
+  if (!state.useStichtag) return true;
+  const S = toD(state.stichtag), P = period(r);
+  return P.s <= S && S <= P.e;
+}
+function conflicts() {
+  const map = new Map(), list = [];
+  const regs = state.regions;
+  for (let i = 0; i < regs.length; i++) for (let j = i + 1; j < regs.length; j++) {
+    const a = regs[i], b = regs[j];
+    if (a.bedId !== b.bedId) continue;
+    const ix = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), iy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ix <= 0.5 || iy <= 0.5) continue;
+    const pa = period(a), pb = period(b);
+    const days = Math.round((Math.min(pa.e, pb.e) - Math.max(pa.s, pb.s)) / DAY);
+    if (days <= 0) continue;
+    list.push({ a, b, days });
+    (map.get(a.id) || map.set(a.id, []).get(a.id)).push({ other: b, days });
+    (map.get(b.id) || map.set(b.id, []).get(b.id)).push({ other: a, days });
+  }
+  return { map, list };
+}
+const bedTotal = bedId => regionsOf(bedId).reduce((n, r) => n + layoutOf(r).total, 0);
+
+/* ---------- Speichern ---------- */
+let dbDoc = null, saveTimer = null, writing = false, pendingWrite = false;
+function setStatus(t) { $('#saveState').textContent = t; }
+function scheduleSave() {
+  state.updatedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* ignorieren */ }
+  setStatus('Speichert …');
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush() {
+  if (!dbDoc) { setStatus('Gespeichert (auf diesem Gerät)'); return; }
+  if (writing) { pendingWrite = true; return; }
+  writing = true;
+  try { await dbDoc.set({ json: JSON.stringify(state), updatedAt: state.updatedAt }); setStatus('Gespeichert'); }
+  catch (e) { setStatus('Gespeichert (auf diesem Gerät)'); }
+  writing = false;
+  if (pendingWrite) { pendingWrite = false; flush(); }
+}
+async function initDb() {
+  if (!(window.claude && window.claude.use)) { setStatus(state.updatedAt ? 'Gespeichert (auf diesem Gerät)' : ''); return; }
+  try {
+    const db = await (window.claude && window.claude.use ? window.claude.use('db') : null);
+    if (!db) { setStatus('Gespeichert (auf diesem Gerät)'); return; }
+    const doc = db.doc('plans/main');
+    const snap = await doc.get();
+    if (snap.exists) {
+      const d = snap.data();
+      if (d && d.json && (d.updatedAt || 0) > (state.updatedAt || 0)) {
+        const s = JSON.parse(d.json);
+        if (valid(s)) { state = s; try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* */ } ui.selBed = ui.selReg = null; ui.bedId = null; ui.view = 'garden'; renderAll(); }
+      }
+    }
+    dbDoc = doc;
+    setStatus('Gespeichert');
+    if (state.updatedAt && !snap.exists) flush();
+  } catch (e) { setStatus('Gespeichert (auf diesem Gerät)'); }
+}
+function commit() { scheduleSave(); renderAll(); }
+
+/* ---------- Toast ---------- */
+let toastT = null;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); }
+
+/* ---------- Navigation ---------- */
+function openBed(id) { ui.view = 'bed'; ui.bedId = id; ui.selBed = id; ui.selReg = null; ui.inspPlant = null; renderAll(); }
+function openGarden() { ui.view = 'garden'; ui.selReg = null; if (ui.tool === 'plant') ui.tool = 'select'; renderAll(); }
+function setTool(t) {
+  if (t === 'plant' && ui.view === 'garden') {
+    const id = ui.selBed || (state.beds[0] && state.beds[0].id);
+    if (!id) { toast('Lege zuerst ein Beet an.'); return; }
+    ui.view = 'bed'; ui.bedId = id; ui.selBed = id;
+  }
+  ui.tool = t; ui.selReg = null; renderAll();
+}
+function pickPlant(id) {
+  ui.plantId = id; ui.inspPlant = null;
+  if (ui.view === 'garden' && !ui.selBed) { toast('Wähle zuerst ein Beet (Doppelklick) und ziehe dann den Bereich auf.'); renderAll(); return; }
+  setTool('plant');
+}
+
+/* ---------- Zoom / Verschieben ---------- */
+function vbFor(bx, by, bw, bh) {
+  ui.base = [bx, by, bw, bh];
+  const z = ui.zoom, w = bw / z, hh = bh / z;
+  ui.panX = clamp(ui.panX, 0, bw - w); ui.panY = clamp(ui.panY, 0, bh - hh);
+  return [bx + ui.panX, by + ui.panY, w, hh];
+}
+function zoomAt(cx, cy, f) {
+  const r = $('#cv').getBoundingClientRect(); if (!r.width) return;
+  const [bx, by, bw, bh] = ui.base, z0 = ui.zoom;
+  const fx = (cx - r.left) / r.width, fy = (cy - r.top) / r.height;
+  const wx = bx + ui.panX + fx * bw / z0, wy = by + ui.panY + fy * bh / z0;
+  ui.zoom = clamp(z0 * f, 1, 10);
+  ui.panX = wx - fx * bw / ui.zoom - bx; ui.panY = wy - fy * bh / ui.zoom - by;
+  renderCanvas();
+}
+function zoomCenter(f) { const r = $('#cv').getBoundingClientRect(); zoomAt(r.left + r.width / 2, r.top + r.height / 2, f); }
+function zoomReset() { ui.zoom = 1; ui.panX = ui.panY = 0; renderCanvas(); }
+function startPinch() {
+  const d = ui.drag;
+  if (d) {
+    if (d.type === 'bmove') { const b = bedById(d.id); if (b) { b.x = d.ox; b.y = d.oy; } }
+    if (d.type === 'rmove') { const r = regById(d.id); if (r) { r.x = d.ox; r.y = d.oy; } }
+    ui.drag = null; ui.draft = null;
+  }
+  const [a, b] = [...pointers.values()];
+  const r = $('#cv').getBoundingClientRect(); if (!r.width) return;
+  const [bx, by, bw, bh] = ui.base;
+  const fx = ((a.x + b.x) / 2 - r.left) / r.width, fy = ((a.y + b.y) / 2 - r.top) / r.height;
+  ui.pinch = { d0: Math.hypot(a.x - b.x, a.y - b.y) || 1, z0: ui.zoom,
+    wx: bx + ui.panX + fx * bw / ui.zoom, wy: by + ui.panY + fy * bh / ui.zoom };
+  renderCanvas();
+}
+function pinchMove() {
+  const ps = [...pointers.values()]; if (ps.length < 2 || !ui.pinch) return;
+  const [a, b] = ps, P = ui.pinch;
+  const dist = Math.hypot(a.x - b.x, a.y - b.y) || 1, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+  const r = $('#cv').getBoundingClientRect(); if (!r.width) return;
+  ui.zoom = clamp(P.z0 * dist / P.d0, 1, 10);
+  const [bx, by, bw, bh] = ui.base, w = bw / ui.zoom, hh = bh / ui.zoom;
+  ui.panX = P.wx - ((mx - r.left) / r.width) * w - bx;
+  ui.panY = P.wy - ((my - r.top) / r.height) * hh - by;
+  scheduleCanvas();
+}
+
+/* ---------- Zeichnen ---------- */
+function iconsFor(r, lay, p, sc) {
+  const g = sv('g', { style: '--h:' + p.hue });
+  const base = Math.min(lay.inRow, lay.rowDist);
+  const fs = Math.min(base * .85, 40 / sc);
+  const step = lay.pts.length > 700 ? Math.ceil(lay.pts.length / 700) : 1;
+  const small = fs * sc < 8;
+  for (let i = 0; i < lay.pts.length; i += step) {
+    const q = lay.pts[i];
+    if (small) g.append(sv('circle', { class: 'dot', cx: q.x, cy: q.y, r: Math.max(base * .28, 1.1 / sc) }));
+    else g.append(sv('text', { class: 'emo', x: q.x, y: q.y, 'font-size': fs, 'text-anchor': 'middle', 'dominant-baseline': 'central', text: p.icon }));
+  }
+  return g;
+}
+function regionGroup(r, sc, o) {
+  o = o || {};
+  const p = plantById(r.plantId), lay = layoutOf(r);
+  const g = sv('g', { style: '--h:' + p.hue });
+  if (!o.draft) { g.dataset.kind = 'region'; g.dataset.id = r.id; }
+  const cls = ['reg'];
+  if (o.draft) cls.push('draft');
+  if (o.ghost) cls.push('ghost');
+  if (o.sel) cls.push('sel');
+  if (o.bad) cls.push('bad');
+  if (!lay.total && !o.ghost) cls.push('zero');
+  const rect = sv('rect', { class: cls.join(' '), x: r.x, y: r.y, width: r.w, height: r.h });
+  if (o.mini) rect.style.pointerEvents = 'none';
+  g.append(rect);
+  if (!o.ghost) g.append(iconsFor(r, lay, p, sc));
+  if (o.label && !o.ghost) {
+    const fsz = clamp(12 / sc, 5, 14);
+    const txt = pname(p) + ' · ' + lay.total;
+    if (r.w * sc > 70 && r.h * sc > 26) g.append(sv('text', { class: 'lbl', x: r.x + 3 / sc, y: r.y + fsz * 1.05, 'font-size': fsz, text: txt }));
+  }
+  return g;
+}
+function handlesFor(x, y, w, h, sc, only) {
+  const g = sv('g');
+  const pts = { nw: [x, y], n: [x + w / 2, y], ne: [x + w, y], e: [x + w, y + h / 2], se: [x + w, y + h], s: [x + w / 2, y + h], sw: [x, y + h], w: [x, y + h / 2] };
+  const s = 10 / sc;
+  for (const k in pts) {
+    if (only && !only.includes(k)) continue;
+    const r = sv('rect', { class: 'handle', x: pts[k][0] - s / 2, y: pts[k][1] - s / 2, width: s, height: s, style: 'cursor:' + (k === 'n' || k === 's' ? 'ns' : k === 'e' || k === 'w' ? 'ew' : (k === 'nw' || k === 'se') ? 'nwse' : 'nesw') + '-resize' });
+    r.dataset.kind = 'handle'; r.dataset.h = k;
+    g.append(r);
+  }
+  return g;
+}
+function drawGarden(svg) {
+  const W = state.gw, H = state.gh;
+  const vb = vbFor(0, 0, W, H);
+  svg.setAttribute('viewBox', vb.join(' '));
+  const sc = (svg.clientWidth || 800) / vb[2];
+  for (let x = 0; x <= W; x += 100) svg.append(sv('line', { class: 'gridline' + (x % 500 === 0 ? ' strong' : ''), x1: x, y1: 0, x2: x, y2: H }));
+  for (let y = 0; y <= H; y += 100) svg.append(sv('line', { class: 'gridline' + (y % 500 === 0 ? ' strong' : ''), x1: 0, y1: y, x2: W, y2: y }));
+  svg.append(sv('rect', { class: 'world', x: 0, y: 0, width: W, height: H }));
+  const fs = 12 / sc;
+  for (let x = 100; x < W; x += 100) svg.append(sv('text', { class: 'ruler', x: x + 3 / sc, y: fs + 2 / sc, 'font-size': fs * .85, text: (x / 100) + ' m' }));
+  for (let y = 100; y < H; y += 100) svg.append(sv('text', { class: 'ruler', x: 3 / sc, y: y - 3 / sc, 'font-size': fs * .85, text: (y / 100) + ' m' }));
+  for (const b of state.beds) {
+    const g = sv('g', { transform: 'translate(' + b.x + ' ' + b.y + ')' });
+    g.dataset.kind = 'bed'; g.dataset.id = b.id;
+    const rect = sv('rect', { class: 'bed' + (ui.selBed === b.id ? ' sel' : ''), x: 0, y: 0, width: b.w, height: b.h });
+    g.append(rect);
+    for (const r of regionsOf(b.id)) if (isActive(r)) g.append(regionGroup(r, sc, { mini: true }));
+    const nfs = clamp(13 / sc, 6, 30);
+    g.append(sv('text', { class: 'bedname', x: 2 / sc, y: -(nfs * .9 + 3 / sc), 'font-size': nfs, text: b.name }));
+    g.append(sv('text', { class: 'bedsub', x: 2 / sc, y: -3 / sc, 'font-size': nfs * .82, text: nf(b.w / 100, 2) + ' × ' + nf(b.h / 100, 2) + ' m · ' + bedTotal(b.id) + ' Pfl.' }));
+    if (ui.selBed === b.id && ui.tool === 'select') {
+      const hd = handlesFor(0, 0, b.w, b.h, sc, ['se']);
+      hd.firstChild.dataset.kind = 'bhandle';
+      g.append(hd);
+    }
+    svg.append(g);
+  }
+  if (ui.draft && ui.draft.type === 'bed') {
+    const d = ui.draft;
+    svg.append(sv('rect', { class: 'sketch', x: d.x, y: d.y, width: d.w, height: d.h }));
+    svg.append(sv('text', { class: 'bedname', x: d.x, y: d.y - 4 / sc, 'font-size': 13 / sc, text: nf(d.w / 100, 2) + ' × ' + nf(d.h / 100, 2) + ' m' }));
+  }
+}
+function drawBed(svg) {
+  const bed = bedById(ui.bedId);
+  if (!bed) return;
+  const L = 34, T = 26, R = 12, B = 12;
+  const vb = vbFor(-L, -T, bed.w + L + R, bed.h + T + B);
+  svg.setAttribute('viewBox', vb.join(' '));
+  const sc = (svg.clientWidth || 800) / vb[2];
+  svg.append(sv('rect', { class: 'bed', x: 0, y: 0, width: bed.w, height: bed.h, style: 'cursor:inherit' }));
+  for (let x = 10; x < bed.w; x += 10) svg.append(sv('line', { class: 'gridline' + (x % 50 === 0 ? ' strong' : ''), x1: x, y1: 0, x2: x, y2: bed.h }));
+  for (let y = 10; y < bed.h; y += 10) svg.append(sv('line', { class: 'gridline' + (y % 50 === 0 ? ' strong' : ''), x1: 0, y1: y, x2: bed.w, y2: y }));
+  const fs = 11 / sc;
+  for (let x = 0; x <= bed.w; x += 50) svg.append(sv('text', { class: 'ruler', x: x, y: -6 / sc, 'font-size': fs, 'text-anchor': 'middle', text: x })), void 0;
+  for (let y = 50; y <= bed.h; y += 50) svg.append(sv('text', { class: 'ruler', x: -5 / sc, y: y, 'font-size': fs, 'text-anchor': 'end', 'dominant-baseline': 'central', text: y }));
+  svg.append(sv('text', { class: 'ruler', x: bed.w, y: -T + 10 / sc, 'font-size': fs, 'text-anchor': 'end', text: bed.name + ' · ' + nf(bed.w / 100, 2) + ' × ' + nf(bed.h / 100, 2) + ' m · Maße in cm' }));
+  const cf = conflicts();
+  for (const r of regionsOf(bed.id)) {
+    const act = isActive(r);
+    svg.append(regionGroup(r, sc, { sel: ui.selReg === r.id, bad: cf.map.has(r.id), ghost: !act, label: true }));
+  }
+  if (ui.draft && ui.draft.type === 'region') {
+    const d = ui.draft;
+    svg.append(regionGroup(d.r, sc, { draft: true, label: false }));
+    const lay = layoutOf(d.r);
+    const fsz = clamp(13 / sc, 6, 18);
+    svg.append(sv('text', { class: 'lbl', x: d.r.x + 3 / sc, y: Math.max(d.r.y - 4 / sc, fsz), 'font-size': fsz, text: lay.rows + ' × ' + lay.per + ' = ' + lay.total + ' Pflanzen · ' + nf(d.r.w, 0) + ' × ' + nf(d.r.h, 0) + ' cm' }));
+  }
+  const sel = regById(ui.selReg);
+  if (sel && sel.bedId === bed.id && ui.tool === 'select') svg.append(handlesFor(sel.x, sel.y, sel.w, sel.h, sc));
+}
+function renderCanvas() {
+  const svg = $('#cv');
+  svg.replaceChildren();
+  svg.setAttribute('class', 'cv t-' + ui.tool);
+  if (ui.view === 'garden') drawGarden(svg); else drawBed(svg);
+}
+let raf = 0;
+function scheduleCanvas() { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; renderCanvas(); }); }
+
+/* ---------- Zeiger ---------- */
+function ptr(e) {
+  const svg = $('#cv'), m = svg.getScreenCTM();
+  if (!m) return { x: 0, y: 0 };
+  const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+  return { x: p.x, y: p.y };
+}
+function onDown(e) {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const svg0 = $('#cv');
+  if (e.pointerType === 'mouse') pointers.clear();
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size === 2) { try { svg0.setPointerCapture(e.pointerId); } catch (err) { /* */ } startPinch(); e.preventDefault(); return; }
+  if (pointers.size > 2) return;
+  if (ui.tool === 'pan') {
+    ui.drag = { type: 'pan', cx: e.clientX, cy: e.clientY, px: ui.panX, py: ui.panY };
+    try { svg0.setPointerCapture(e.pointerId); } catch (err) { /* */ }
+    e.preventDefault(); return;
+  }
+  const svg = svg0, p = ptr(e);
+  const hit = e.target.closest ? e.target.closest('[data-kind]') : null;
+  const kind = hit ? hit.dataset.kind : null;
+  let started = true;
+  if (ui.view === 'garden') {
+    if (ui.tool === 'sketch') {
+      const x = clamp(snap(p.x, 10), 0, state.gw), y = clamp(snap(p.y, 10), 0, state.gh);
+      ui.drag = { type: 'sketch', sx: x, sy: y }; ui.draft = { type: 'bed', x, y, w: 0, h: 0 };
+    } else if (kind === 'bhandle') {
+      const b = bedById(ui.selBed); ui.drag = { type: 'bresize', id: b.id };
+    } else if (kind === 'bed') {
+      const b = bedById(hit.dataset.id); ui.selBed = b.id; ui.inspPlant = null;
+      ui.drag = { type: 'bmove', id: b.id, ox: b.x, oy: b.y, sx: p.x, sy: p.y, moved: false };
+      renderInspector(); renderSide();
+    } else { ui.selBed = null; ui.inspPlant = null; renderInspector(); renderSide(); started = false; }
+  } else {
+    const bed = bedById(ui.bedId);
+    if (ui.tool === 'plant') {
+      if (!plantById(ui.plantId)) { toast('Wähle zuerst eine Pflanze aus der Liste.'); return; }
+      const x = clamp(snap(p.x, 5), 0, bed.w), y = clamp(snap(p.y, 5), 0, bed.h);
+      const pl = plantById(ui.plantId);
+      const r = { id: 'draft', bedId: bed.id, plantId: pl.id, x, y, w: 0, h: 0, start: state.year + '-' + pl.plant, dir: 'auto', inRow: null, rowDist: null };
+      ui.drag = { type: 'draw', sx: x, sy: y }; ui.draft = { type: 'region', r };
+    } else if (kind === 'handle') {
+      const r = regById(ui.selReg); ui.drag = { type: 'rresize', id: r.id, h: hit.dataset.h };
+    } else if (kind === 'region') {
+      const r = regById(hit.dataset.id); ui.selReg = r.id; ui.inspPlant = null;
+      ui.drag = { type: 'rmove', id: r.id, ox: r.x, oy: r.y, sx: p.x, sy: p.y, moved: false };
+      renderInspector(); renderCanvas();
+    } else { ui.selReg = null; renderInspector(); renderCanvas(); started = false; }
+  }
+  if (started) { try { svg.setPointerCapture(e.pointerId); } catch (err) { /* */ } e.preventDefault(); }
+}
+function onMove(e) {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (ui.pinch) { pinchMove(); return; }
+  const d = ui.drag; if (!d) return;
+  if (d.type === 'pan') {
+    const r = $('#cv').getBoundingClientRect();
+    if (r.width) { ui.panX = d.px - (e.clientX - d.cx) * (ui.base[2] / ui.zoom) / r.width; ui.panY = d.py - (e.clientY - d.cy) * (ui.base[3] / ui.zoom) / r.height; }
+    scheduleCanvas(); return;
+  }
+  const p = ptr(e);
+  if (d.type === 'sketch') {
+    const x = clamp(snap(p.x, 10), 0, state.gw), y = clamp(snap(p.y, 10), 0, state.gh);
+    ui.draft = { type: 'bed', x: Math.min(x, d.sx), y: Math.min(y, d.sy), w: Math.abs(x - d.sx), h: Math.abs(y - d.sy) };
+  } else if (d.type === 'bmove') {
+    const b = bedById(d.id);
+    const nx = clamp(snap(d.ox + p.x - d.sx, 10), 0, state.gw - b.w), ny = clamp(snap(d.oy + p.y - d.sy, 10), 0, state.gh - b.h);
+    if (nx !== b.x || ny !== b.y) { b.x = nx; b.y = ny; d.moved = true; }
+  } else if (d.type === 'bresize') {
+    const b = bedById(d.id);
+    b.w = clamp(snap(p.x - b.x, 10), 40, state.gw - b.x); b.h = clamp(snap(p.y - b.y, 10), 40, state.gh - b.y); d.moved = true;
+    for (const r of regionsOf(b.id)) fitRegion(r, b);
+  } else if (d.type === 'draw') {
+    const bed = bedById(ui.bedId);
+    const x = clamp(snap(p.x, 5), 0, bed.w), y = clamp(snap(p.y, 5), 0, bed.h);
+    Object.assign(ui.draft.r, { x: Math.min(x, d.sx), y: Math.min(y, d.sy), w: Math.abs(x - d.sx), h: Math.abs(y - d.sy) });
+  } else if (d.type === 'rmove') {
+    const r = regById(d.id), bed = bedById(r.bedId);
+    const nx = clamp(snap(d.ox + p.x - d.sx, 5), 0, bed.w - r.w), ny = clamp(snap(d.oy + p.y - d.sy, 5), 0, bed.h - r.h);
+    if (nx !== r.x || ny !== r.y) { r.x = nx; r.y = ny; d.moved = true; }
+  } else if (d.type === 'rresize') {
+    const r = regById(d.id), bed = bedById(r.bedId);
+    let L = r.x, T = r.y, Rr = r.x + r.w, Bt = r.y + r.h;
+    const px = clamp(snap(p.x, 5), 0, bed.w), py = clamp(snap(p.y, 5), 0, bed.h);
+    if (d.h.includes('w')) L = Math.min(px, Rr - 5);
+    if (d.h.includes('e')) Rr = Math.max(px, L + 5);
+    if (d.h.includes('n')) T = Math.min(py, Bt - 5);
+    if (d.h.includes('s')) Bt = Math.max(py, T + 5);
+    r.x = L; r.y = T; r.w = Rr - L; r.h = Bt - T; d.moved = true;
+  }
+  scheduleCanvas();
+}
+function onUp(e) {
+  if (e) pointers.delete(e.pointerId);
+  if (ui.pinch) { if (pointers.size < 2) ui.pinch = null; return; }
+  const d = ui.drag; if (!d) return;
+  ui.drag = null;
+  if (d.type === 'sketch') {
+    const b = ui.draft; ui.draft = null;
+    if (b && b.w >= 40 && b.h >= 40) {
+      const nb = { id: 'b' + uid(), name: 'Beet ' + (state.beds.length + 1), x: b.x, y: b.y, w: b.w, h: b.h };
+      state.beds.push(nb); ui.selBed = nb.id; ui.tool = 'select';
+      commit();
+      const f = $('#insp input'); if (f) { f.focus(); f.select(); }
+      toast('Beet skizziert. Gib ihm rechts einen Namen.');
+    } else renderCanvas();
+  } else if (d.type === 'draw') {
+    const r = ui.draft.r; ui.draft = null;
+    if (r.w >= 5 && r.h >= 5) {
+      r.id = 'r' + uid(); state.regions.push(r); ui.selReg = r.id; state.example = state.example;
+      commit();
+    } else renderCanvas();
+  } else if (d.moved) commit(); else { renderInspector(); renderCanvas(); }
+}
+function fitRegion(r, bed) {
+  r.w = Math.min(r.w, bed.w); r.h = Math.min(r.h, bed.h);
+  r.x = clamp(r.x, 0, bed.w - r.w); r.y = clamp(r.y, 0, bed.h - r.h);
+}
+
+/* ---------- Seitenleiste ---------- */
+function renderSide() {
+  const bl = $('#bedList'); bl.replaceChildren();
+  for (const b of state.beds) {
+    const li = h('li');
+    const btn = h('button', { class: 'item' + (ui.selBed === b.id ? ' active' : ''), onclick: () => { ui.selBed = b.id; ui.inspPlant = null; if (ui.view === 'bed') { ui.bedId = b.id; ui.selReg = null; } renderAll(); }, ondblclick: () => openBed(b.id) },
+      h('span', { class: 'ic', text: '▭' }), h('span', { class: 'nm', text: b.name }), h('span', { class: 'mt', text: nf(b.w / 100, 2) + '×' + nf(b.h / 100, 2) + ' m' }));
+    li.append(btn); bl.append(li);
+  }
+  if (!state.beds.length) bl.append(h('li', { class: 'muted small', text: 'Noch kein Beet. Lege eines an oder skizziere es im Garten.' }));
+  $('#gwIn').value = state.gw / 100; $('#ghIn').value = state.gh / 100;
+  renderPlantList();
+}
+function renderPlantList() {
+  const pl = $('#plantList'); pl.replaceChildren();
+  const q = ui.search.trim().toLowerCase();
+  const list = state.plants.filter(p => !q || pname(p).toLowerCase().includes(q));
+  for (const p of list) {
+    const li = h('li', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center' });
+    li.append(h('button', { class: 'item' + (ui.plantId === p.id && ui.tool === 'plant' ? ' active' : ''), title: 'Zum Einzeichnen wählen', onclick: () => pickPlant(p.id) },
+      h('span', { class: 'ic', text: p.icon }), h('span', { class: 'nm', text: pname(p) }), h('span', { class: 'mt', text: p.inRow + ' × ' + p.rowDist })));
+    li.append(h('button', { class: 'iconbtn', 'aria-label': pname(p) + ' bearbeiten', title: 'Sorte bearbeiten', onclick: () => { ui.inspPlant = p.id; ui.selReg = null; renderInspector(); renderCanvas(); } }, '✎'));
+    pl.append(li);
+  }
+  if (!list.length) pl.append(h('li', { class: 'muted small', text: 'Keine Treffer.' }));
+}
+
+/* ---------- Werkzeugleiste ---------- */
+function renderToolbar() {
+  const tb = $('#toolbar'); tb.replaceChildren();
+  const tool = (id, label, on, dis) => h('button', { class: 'btn' + (ui.tool === id ? ' active' : ''), disabled: dis, onclick: () => setTool(id), 'aria-pressed': ui.tool === id ? 'true' : 'false' }, label);
+  tb.append(tool('select', 'Auswählen'));
+  if (ui.view === 'garden') tb.append(tool('sketch', 'Beet skizzieren'));
+  tb.append(tool('plant', ui.tool === 'plant' && plantById(ui.plantId) ? 'Einzeichnen: ' + plantById(ui.plantId).icon + ' ' + pname(plantById(ui.plantId)) : 'Pflanzen einzeichnen', 0, !state.beds.length));
+  tb.append(tool('pan', 'Hand'));
+  tb.append(h('button', { class: 'btn sq', 'aria-label': 'Vergrößern', title: 'Vergrößern', onclick: () => zoomCenter(1.4) }, '+'));
+  tb.append(h('button', { class: 'btn sq', 'aria-label': 'Verkleinern', title: 'Verkleinern', onclick: () => zoomCenter(1 / 1.4) }, '−'));
+  tb.append(h('button', { class: 'btn', title: 'Ganze Fläche zeigen', onclick: zoomReset }, 'Ganz'));
+  const ps = h('select', { id: 'tbPlant', 'aria-label': 'Pflanze wählen' }, h('option', { value: '', text: 'Pflanze wählen …' }),
+    ...state.plants.map(p => h('option', { value: p.id, text: p.icon + ' ' + pname(p) })));
+  ps.value = ui.plantId || '';
+  ps.addEventListener('change', () => { if (ps.value) pickPlant(ps.value); });
+  tb.append(ps);
+  if (ui.view === 'bed') tb.append(h('button', { class: 'btn', onclick: openGarden }, '← Zum Garten'));
+  const hint = { 'garden/pan': 'Mit einem Finger oder der Maus die Ansicht verschieben. Zwei Finger zoomen, am Rechner Strg + Mausrad.', 'bed/pan': 'Mit einem Finger oder der Maus die Ansicht verschieben. Zwei Finger zoomen, am Rechner Strg + Mausrad.',
+    'garden/select': 'Beet anklicken zum Auswählen, ziehen zum Verschieben, Ecke unten rechts zum Vergrößern. Doppelklick öffnet das Beet.',
+    'garden/sketch': 'Mit gedrückter Maustaste oder dem Finger ein Rechteck aufziehen, um ein neues Beet zu skizzieren (Raster 10 cm).',
+    'garden/plant': 'Wähle ein Beet und eine Pflanze.',
+    'bed/select': 'Bereich anklicken, ziehen zum Verschieben, Griffe zum Anpassen. Pflanze links wählen, dann einen neuen Bereich aufziehen.',
+    'bed/plant': 'Mit gedrückter Maustaste oder dem Finger einen Bereich aufziehen (Raster 5 cm). Die Pflanzenzahl ergibt sich aus den Abständen. Zwei Finger zoomen.' }[ui.view + '/' + ui.tool];
+  $('#hint').textContent = hint || '';
+  $('#tabGarden').className = 'btn' + (ui.view === 'garden' ? ' active' : '');
+  const hasBed = !!(ui.bedId || ui.selBed || state.beds.length);
+  $('#tabBed').disabled = !hasBed;
+  $('#tabBed').className = 'btn' + (ui.view === 'bed' ? ' active' : '');
+}
+
+/* ---------- Eigenschaften ---------- */
+function confirmBtn(label, fn) {
+  const b = h('button', { class: 'btn danger', type: 'button', text: label });
+  let t = null;
+  b.addEventListener('click', () => {
+    if (b.classList.contains('armed')) { clearTimeout(t); fn(); return; }
+    b.classList.add('armed'); b.textContent = 'Wirklich löschen?';
+    t = setTimeout(() => { b.classList.remove('armed'); b.textContent = label; }, 3000);
+  });
+  return b;
+}
+function num(label, value, onchange, o) {
+  o = o || {};
+  const i = h('input', { type: 'number', value: value == null ? '' : value, step: o.step || 1, min: o.min, max: o.max, placeholder: o.ph, id: o.id });
+  i.addEventListener('change', () => onchange(i.value === '' ? null : +i.value));
+  return h('label', { class: 'field' + (o.wide ? ' wide' : '') }, label, i);
+}
+function inspBed(b) {
+  const root = h('div');
+  root.append(h('h3', { text: 'Beet' }));
+  const name = h('input', { value: b.name, id: 'bedName', 'aria-label': 'Name des Beets' });
+  name.addEventListener('change', () => { b.name = name.value.trim() || b.name; commit(); });
+  root.append(h('label', { class: 'field' }, 'Name', name));
+  const f = h('div', { class: 'fields' });
+  f.append(num('Länge (m)', b.w / 100, v => { if (v > 0.3) { b.w = clamp(Math.round(v * 100), 30, state.gw - b.x); regionsOf(b.id).forEach(r => fitRegion(r, b)); commit(); } }, { step: .05, min: .3 }));
+  f.append(num('Breite (m)', b.h / 100, v => { if (v > 0.3) { b.h = clamp(Math.round(v * 100), 30, state.gh - b.y); regionsOf(b.id).forEach(r => fitRegion(r, b)); commit(); } }, { step: .05, min: .3 }));
+  root.append(f);
+  const rs = regionsOf(b.id);
+  root.append(h('dl', { class: 'kv' }, h('dt', { text: 'Fläche' }), h('dd', { text: nf(b.w * b.h / 1e4, 2) + ' m²' }),
+    h('dt', { text: 'Bereiche' }), h('dd', { text: rs.length }), h('dt', { text: 'Pflanzen gesamt' }), h('dd', { text: bedTotal(b.id) })));
+  const row = h('div', { class: 'row' });
+  row.append(h('button', { class: 'btn primary', onclick: () => openBed(b.id) }, 'Beet bearbeiten'));
+  row.append(confirmBtn('Beet löschen', () => {
+    state.regions = state.regions.filter(r => r.bedId !== b.id); state.beds = state.beds.filter(x => x.id !== b.id);
+    ui.selBed = null; if (ui.bedId === b.id) { ui.bedId = null; ui.view = 'garden'; } commit();
+  }));
+  root.append(row);
+  return root;
+}
+function inspRegion(r) {
+  const p = plantById(r.plantId), lay = layoutOf(r), P = period(r), bed = bedById(r.bedId);
+  const root = h('div');
+  root.append(h('h3', { text: p.icon + ' ' + pname(p) }));
+  root.append(h('div', { class: lay.total ? 'big' : 'big warn', text: lay.total ? lay.rows + ' Reihe' + (lay.rows > 1 ? 'n' : '') + ' × ' + lay.per + ' = ' + lay.total + ' Pflanzen' : 'Bereich zu klein für die Abstände' }));
+  root.append(h('div', { class: 'muted small', text: 'Abstand ' + lay.inRow + ' cm in der Reihe, ' + lay.rowDist + ' cm zwischen den Reihen · ' + nf(r.w * r.h / 1e4, 2) + ' m²' }));
+  const sel = h('select', { id: 'rPlant', 'aria-label': 'Sorte' });
+  for (const q of state.plants.slice().sort((a, b) => pname(a).localeCompare(pname(b), 'de'))) sel.append(h('option', { value: q.id, text: q.icon + ' ' + pname(q) }));
+  sel.value = p.id;
+  sel.addEventListener('change', () => { r.plantId = sel.value; r.inRow = r.rowDist = null; r.start = state.year + '-' + plantById(r.plantId).plant; commit(); });
+  root.append(h('label', { class: 'field', style: 'margin-top:8px' }, 'Sorte', sel));
+  root.append(h('div', { class: 'field', style: 'margin-top:8px' }, 'Reihenrichtung',
+    h('div', { class: 'seg' }, ...[['auto', 'Automatisch'], ['x', 'Längs'], ['y', 'Quer']].map(([v, l]) => h('button', { type: 'button', class: (r.dir || 'auto') === v ? 'on' : '', onclick: () => { r.dir = v; commit(); } }, l)))));
+  const f = h('div', { class: 'fields' });
+  f.append(num('Abstand in der Reihe (cm)', r.inRow, v => { r.inRow = v > 0 ? v : null; commit(); }, { ph: p.inRow, min: 1 }));
+  f.append(num('Reihenabstand (cm)', r.rowDist, v => { r.rowDist = v > 0 ? v : null; commit(); }, { ph: p.rowDist, min: 1 }));
+  f.append(num('Links (cm)', r.x, v => { if (v != null) { r.x = clamp(Math.round(v), 0, bed.w - r.w); commit(); } }));
+  f.append(num('Oben (cm)', r.y, v => { if (v != null) { r.y = clamp(Math.round(v), 0, bed.h - r.h); commit(); } }));
+  f.append(num('Länge (cm)', r.w, v => { if (v >= 5) { r.w = clamp(Math.round(v), 5, bed.w - r.x); commit(); } }));
+  f.append(num('Breite (cm)', r.h, v => { if (v >= 5) { r.h = clamp(Math.round(v), 5, bed.h - r.y); commit(); } }));
+  root.append(f);
+  root.append(h('div', { class: 'muted small', text: 'Leere Abstandsfelder verwenden die Werte der Sorte.' }));
+  root.append(h('hr', { class: 'sep' }));
+  const dt = h('input', { type: 'date', value: r.start, id: 'rStart' });
+  dt.addEventListener('change', () => { if (dt.value) { r.start = dt.value; commit(); } });
+  root.append(h('label', { class: 'field' }, p.weeks ? 'Pflanzung (nach Anzucht)' : 'Aussaat', dt));
+  const kv = h('dl', { class: 'kv' });
+  if (p.weeks) kv.append(h('dt', { text: 'Anzucht ab' }), h('dd', { text: fmtDY(toISO(P.a)) + ' (' + p.weeks + ' Wochen vorher)' }));
+  kv.append(h('dt', { text: 'Ernte ab' }), h('dd', { text: fmtDY(toISO(P.hf)) }), h('dt', { text: 'Ernte bis' }), h('dd', { text: fmtDY(toISO(P.e)) }));
+  root.append(kv);
+  const cf = conflicts().map.get(r.id);
+  if (cf) for (const c of cf) root.append(h('p', { class: 'warn small', text: 'Überlappt zeitlich mit ' + pname(plantById(c.other.plantId)) + ' (' + c.days + ' Tage). Pflanzung später legen oder Fläche trennen.' }));
+  const row = h('div', { class: 'row', style: 'margin-top:10px' });
+  row.append(h('button', { class: 'btn', onclick: () => {
+    const c = Object.assign({}, r, { id: 'r' + uid(), x: clamp(r.x + 10, 0, bed.w - r.w), y: clamp(r.y + 10, 0, bed.h - r.h) });
+    state.regions.push(c); ui.selReg = c.id; commit();
+  } }, 'Duplizieren'));
+  row.append(confirmBtn('Bereich löschen', () => { state.regions = state.regions.filter(x => x.id !== r.id); ui.selReg = null; commit(); }));
+  root.append(row);
+  return root;
+}
+function inspPlant(p) {
+  const root = h('div');
+  root.append(h('h3', { text: 'Sorte bearbeiten' }));
+  const f = h('div', { class: 'fields' });
+  const txt = (label, key, o) => { const i = h('input', { value: p[key], maxlength: o && o.max || 60 }); i.addEventListener('change', () => { p[key] = i.value.trim() || p[key]; commit(); }); return h('label', { class: 'field' + (o && o.wide ? ' wide' : '') }, label, i); };
+  f.append(txt('Art', 'art'), txt('Icon', 'icon', { max: 8 }), txt('Sorte', 'sorte', { wide: true }));
+  const hue = h('input', { type: 'range', min: 0, max: 359, value: p.hue, 'aria-label': 'Farbe' });
+  hue.addEventListener('input', () => { p.hue = +hue.value; scheduleCanvas(); });
+  hue.addEventListener('change', () => commit());
+  f.append(h('label', { class: 'field wide' }, 'Farbe im Plan', hue));
+  const n = (label, key, o) => num(label, p[key], v => { if (v != null && v >= (o && o.min != null ? o.min : 1)) { p[key] = v; commit(); } }, o);
+  f.append(n('Abstand in der Reihe (cm)', 'inRow'), n('Reihenabstand (cm)', 'rowDist'));
+  const md = h('input', { type: 'date', value: state.year + '-' + p.plant });
+  md.addEventListener('change', () => { if (md.value) { p.plant = md.value.slice(5); commit(); } });
+  f.append(h('label', { class: 'field wide' }, 'Übliche Aussaat bzw. Pflanzung', md));
+  f.append(n('Anzucht-Vorlauf (Wochen, 0 = Direktsaat)', 'weeks', { min: 0, wide: true }));
+  f.append(n('Tage bis Ernte', 'days'), n('Erntedauer (Tage)', 'harvest'));
+  root.append(f);
+  root.append(h('p', { class: 'muted small', text: 'Änderungen gelten für neue Bereiche. In bestehenden Bereichen wirken Abstände sofort, Termine über Tage bis Ernte und Erntedauer ebenfalls.' }));
+  const used = state.regions.some(r => r.plantId === p.id);
+  const row = h('div', { class: 'row' });
+  row.append(h('button', { class: 'btn primary', onclick: () => { ui.inspPlant = null; renderInspector(); } }, 'Fertig'));
+  const del = confirmBtn('Sorte löschen', () => { state.plants = state.plants.filter(x => x.id !== p.id); if (ui.plantId === p.id) ui.plantId = null; ui.inspPlant = null; commit(); });
+  del.disabled = used; if (used) del.title = 'Wird noch in Bereichen verwendet';
+  row.append(del);
+  root.append(row);
+  return root;
+}
+function inspOverview() {
+  const root = h('div');
+  root.append(h('h3', { text: 'Gesamtplan' }));
+  const tot = new Map();
+  for (const r of state.regions) tot.set(r.plantId, (tot.get(r.plantId) || 0) + layoutOf(r).total);
+  const rows = [...tot.entries()].map(([id, n]) => [plantById(id), n]).filter(x => x[0]).sort((a, b) => pname(a[0]).localeCompare(pname(b[0]), 'de'));
+  if (!rows.length) root.append(h('p', { class: 'muted', text: 'Noch keine Pflanzen eingezeichnet. Wähle ein Beet (Doppelklick), links eine Pflanze und ziehe einen Bereich auf.' }));
+  else {
+    root.append(h('p', { class: 'muted small', text: 'Pflanzenbedarf über das ganze Jahr:' }));
+    const t = h('table', { class: 'tot' });
+    for (const [p, n] of rows) t.append(h('tr', {}, h('td', { text: p.icon + ' ' + pname(p) }), h('td', { text: n })));
+    t.append(h('tr', {}, h('td', { text: 'Summe', style: 'font-weight:600' }), h('td', { text: rows.reduce((a, x) => a + x[1], 0), style: 'font-weight:600' })));
+    root.append(t);
+  }
+  const cf = conflicts().list;
+  if (cf.length) {
+    root.append(h('hr', { class: 'sep' }));
+    root.append(h('p', { class: 'warn', text: cf.length + ' Überlappung' + (cf.length > 1 ? 'en' : '') + ' (Fläche und Zeit)' }));
+    for (const c of cf.slice(0, 6)) root.append(h('p', { class: 'small', text: bedById(c.a.bedId).name + ': ' + pname(plantById(c.a.plantId)) + ' und ' + pname(plantById(c.b.plantId)) + ', ' + c.days + ' Tage' }));
+  }
+  if (state.example && state.regions.length) {
+    root.append(h('hr', { class: 'sep' }));
+    root.append(h('p', { class: 'muted small', text: 'Der Plan enthält Beispiele (LZ1 und Tomatenhaus) mit je drei Kulturen nacheinander.' }));
+    root.append(h('button', { class: 'btn', onclick: () => { state.regions = []; state.example = false; ui.selReg = null; commit(); } }, 'Beispiele entfernen'));
+  }
+  return root;
+}
+function renderInspector() {
+  const box = $('#insp'); box.replaceChildren();
+  const p = ui.inspPlant && plantById(ui.inspPlant);
+  const r = regById(ui.selReg);
+  if (p) box.append(inspPlant(p));
+  else if (ui.view === 'bed' && r) box.append(inspRegion(r));
+  else if (ui.view === 'garden' && ui.selBed && bedById(ui.selBed)) box.append(inspBed(bedById(ui.selBed)));
+  else if (ui.view === 'bed' && bedById(ui.bedId)) box.append(inspBed(bedById(ui.bedId)));
+  else box.append(inspOverview());
+}
+
+/* ---------- Zeitleiste ---------- */
+function stichtagLabel() { return fmtDY(state.stichtag); }
+function renderTimeline() {
+  const n = daysInYear(state.year);
+  const rng = $('#srange'); rng.max = n;
+  rng.value = Math.round((toD(state.stichtag) - toD(state.year + '-01-01')) / DAY) + 1;
+  rng.disabled = !state.useStichtag;
+  $('#useS').checked = state.useStichtag;
+  $('#sdate').textContent = state.useStichtag ? 'Stichtag ' + stichtagLabel() : '';
+  renderGantt();
+}
+function renderGantt() {
+  const box = $('#gantt'); box.replaceChildren();
+  if (ui.view !== 'bed' || !bedById(ui.bedId)) { box.append(h('p', { class: 'muted small', text: 'Im Beet-Detail zeigt der Zeitstrahl alle Kulturen dieses Beets nacheinander.' })); return; }
+  const regs = regionsOf(ui.bedId).slice().sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+  if (!regs.length) { box.append(h('p', { class: 'muted small', text: 'In diesem Beet ist noch nichts eingezeichnet.' })); return; }
+  const y0 = toD(state.year + '-01-01'), n = daysInYear(state.year), L = 200, R = 990, rowH = 22, top = 22, H = top + regs.length * rowH + 6;
+  const X = t => L + clamp((t - y0) / DAY / n, 0, 1) * (R - L);
+  const svg = sv('svg', { viewBox: '0 0 1000 ' + H, role: 'img', 'aria-label': 'Zeitstrahl der Kulturen' });
+  for (let m = 0; m < 12; m++) {
+    const t = Date.UTC(state.year, m, 1);
+    svg.append(sv('line', { class: 'gmon', x1: X(t), y1: top - 4, x2: X(t), y2: H }));
+    svg.append(sv('text', { class: 'gmont', x: X(t) + 3, y: 12, text: ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'][m] }));
+  }
+  const cf = conflicts().map;
+  regs.forEach((r, i) => {
+    const p = plantById(r.plantId), P = period(r), y = top + i * rowH;
+    const g = sv('g', { style: '--h:' + p.hue });
+    g.dataset.id = r.id;
+    g.append(sv('rect', { x: 0, y: y, width: 1000, height: rowH, fill: ui.selReg === r.id ? 'var(--accent-soft)' : 'transparent', style: 'cursor:pointer' }));
+    const lay = layoutOf(r);
+    g.append(sv('text', { class: 'gtxt' + (cf.has(r.id) ? ' gbad' : ''), x: 4, y: y + 15, text: p.icon + ' ' + pname(p).slice(0, 22) + ' · ' + lay.total, style: 'pointer-events:none' }));
+    if (p.weeks) g.append(sv('rect', { class: 'gbar anz', x: X(P.a), y: y + 8, width: Math.max(1, X(P.s) - X(P.a)), height: 6, style: 'pointer-events:none' }));
+    g.append(sv('rect', { class: 'gbar grow', x: X(P.s), y: y + 5, width: Math.max(1, X(P.hf) - X(P.s)), height: 12, style: 'pointer-events:none' }));
+    g.append(sv('rect', { class: 'gbar', x: X(P.hf), y: y + 3, width: Math.max(1, X(P.e) - X(P.hf)), height: 16, style: 'pointer-events:none' }));
+    svg.append(g);
+  });
+  if (state.useStichtag) { const x = X(toD(state.stichtag)); svg.append(sv('line', { class: 'gst', x1: x, y1: top - 4, x2: x, y2: H })); }
+  svg.addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) { ui.selReg = g.dataset.id; ui.inspPlant = null; ui.tool = 'select'; renderAll(); } });
+  box.append(svg);
+  box.append(h('p', { class: 'muted small', style: 'margin:6px 0 0', text: 'Gestrichelt: Anzucht drinnen · hell: Wachstum · kräftig: Ernte' }));
+}
+
+/* ---------- alles ---------- */
+function renderAll() {
+  if (ui.view === 'bed' && !bedById(ui.bedId)) { ui.bedId = ui.selBed && bedById(ui.selBed) ? ui.selBed : (state.beds[0] && state.beds[0].id); if (!ui.bedId) ui.view = 'garden'; }
+  if (ui.selBed && !bedById(ui.selBed)) ui.selBed = null;
+  if (ui.selReg && !regById(ui.selReg)) ui.selReg = null;
+  const zk = ui.view + ':' + (ui.view === 'bed' ? ui.bedId : '');
+  if (zk !== ui.zKey) { ui.zKey = zk; ui.zoom = 1; ui.panX = ui.panY = 0; }
+  renderSide(); renderToolbar(); renderCanvas(); renderInspector(); renderTimeline();
+}
+
+/* ---------- Sichern / Laden ---------- */
+function exportText() { return JSON.stringify(state, null, 1); }
+function openDlg() { $('#dlgText').value = exportText(); $('#dlgMsg').textContent = ''; $('#dlg').showModal(); }
+function saveFile() {
+  const msg = $('#dlgMsg');
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([exportText()], { type: 'application/json' }));
+    a.download = 'beetplan-' + state.year + '.json';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    msg.textContent = '';
+  } catch (e) { msg.textContent = 'Speichern nicht möglich. Nutze Kopieren.'; }
+}
+function loadFromText(t) {
+  const msg = $('#dlgMsg');
+  try {
+    const s = JSON.parse(t);
+    if (!valid(s)) throw new Error('format');
+    state = s; ui.selBed = ui.selReg = ui.bedId = null; ui.view = 'garden'; ui.inspPlant = null;
+    commit(); $('#dlg').close(); toast('Plan geladen.');
+  } catch (e) { msg.textContent = 'Der Text ist kein gültiger Beetplan.'; }
+}
+
+/* ---------- Start ---------- */
+function init() {
+  const svg = $('#cv');
+  svg.addEventListener('pointerdown', onDown);
+  svg.addEventListener('pointermove', onMove);
+  svg.addEventListener('pointerup', onUp);
+  svg.addEventListener('pointercancel', onUp);
+  svg.addEventListener('dblclick', e => { const hit = e.target.closest('[data-kind="bed"]'); if (hit && ui.view === 'garden') openBed(hit.dataset.id); });
+  svg.addEventListener('wheel', e => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); zoomAt(e.clientX, e.clientY, e.deltaY < 0 ? 1.2 : 1 / 1.2); }, { passive: false });
+  $('#tabGarden').addEventListener('click', openGarden);
+  $('#tabBed').addEventListener('click', () => { const id = ui.bedId || ui.selBed || (state.beds[0] && state.beds[0].id); if (id) openBed(id); });
+  $('#plSearch').addEventListener('input', e => { ui.search = e.target.value; renderPlantList(); });
+  $('#newPlant').addEventListener('click', () => {
+    const p = { id: 'p' + uid(), art: 'Neue Art', sorte: 'Neue Sorte', icon: '🌱', inRow: 30, rowDist: 40, plant: '05-15', days: 70, harvest: 30, weeks: 0, hue: Math.floor(Math.random() * 360) };
+    state.plants.push(p); ui.inspPlant = p.id; ui.selReg = null; commit();
+  });
+  $('#bedForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const w = Math.round($('#nbL').value * 100), hh = Math.round($('#nbW').value * 100), name = $('#nbName').value.trim();
+    if (!name || w < 30 || hh < 30) return;
+    if (w > state.gw || hh > state.gh) { toast('Das Beet ist größer als die Gartenfläche.'); return; }
+    let pos = null;
+    outer: for (let y = 20; y + hh <= state.gh; y += 20) for (let x = 20; x + w <= state.gw; x += 20) {
+      if (!state.beds.some(b => x < b.x + b.w + 20 && x + w + 20 > b.x && y < b.y + b.h + 20 && y + hh + 20 > b.y)) { pos = { x, y }; break outer; }
+    }
+    const b = { id: 'b' + uid(), name, x: pos ? pos.x : 20, y: pos ? pos.y : 20, w, h: hh };
+    state.beds.push(b); ui.selBed = b.id; $('#nbName').value = ''; commit();
+  });
+  const world = () => { const w = Math.round($('#gwIn').value * 100), g = Math.round($('#ghIn').value * 100);
+    const minW = Math.max(300, ...state.beds.map(b => b.x + b.w)), minH = Math.max(300, ...state.beds.map(b => b.y + b.h));
+    state.gw = clamp(w || state.gw, minW, 6000); state.gh = clamp(g || state.gh, minH, 6000); commit(); };
+  $('#gwIn').addEventListener('change', world); $('#ghIn').addEventListener('change', world);
+  $('#useS').addEventListener('change', e => { state.useStichtag = e.target.checked; commit(); });
+  $('#srange').addEventListener('input', e => { state.stichtag = addDays(state.year + '-01-01', +e.target.value - 1); $('#sdate').textContent = 'Stichtag ' + stichtagLabel(); scheduleCanvas(); renderGantt(); });
+  $('#srange').addEventListener('change', () => scheduleSave());
+  $('#btnData').addEventListener('click', openDlg);
+  $('#dlgClose').addEventListener('click', () => $('#dlg').close());
+  $('#dlgSave').addEventListener('click', saveFile);
+  $('#dlgCopy').addEventListener('click', async () => { const t = $('#dlgText'); try { await navigator.clipboard.writeText(t.value); $('#dlgMsg').textContent = ''; toast('Kopiert.'); } catch (e) { t.focus(); t.select(); $('#dlgMsg').textContent = 'Text ist markiert, bitte mit Strg+C kopieren.'; } });
+  $('#dlgLoad').addEventListener('click', () => loadFromText($('#dlgText').value));
+  $('#dlgFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadFromText(String(rd.result)); rd.readAsText(f); e.target.value = ''; });
+  document.addEventListener('keydown', e => {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+    if (e.key === 'Escape') { ui.tool = 'select'; ui.selReg = null; ui.draft = null; ui.drag = null; renderAll(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.view === 'bed' && ui.selReg) { state.regions = state.regions.filter(r => r.id !== ui.selReg); ui.selReg = null; commit(); e.preventDefault(); }
+  });
+  if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = svg.clientWidth; if (Math.abs(w - lastW) > 2) { lastW = w; scheduleCanvas(); } }).observe(svg); }
+  setStatus(loadLocal() ? 'Gespeichert (auf diesem Gerät)' : '');
+  renderAll();
+  initDb();
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }
+  if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Modus weiter */ });
+}
+init();
+})();
+</script>
+</body>
+</html>

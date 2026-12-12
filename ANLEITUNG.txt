@@ -1,0 +1,17 @@
+Beetplaner Garten - Veröffentlichung mit GitHub Pages
+
+1. Auf github.com ein kostenloses Konto anlegen und anmelden.
+2. Oben rechts "+" > "New repository". Name: beetplaner. "Public" wählen. "Create repository".
+3. Im neuen Repository "uploading an existing file" wählen und ALLE Dateien aus diesem Ordner
+   hineinziehen (index.html, manifest.json, sw.js, icon-192.png, icon-512.png). "Commit changes".
+4. Settings > Pages > Source: "Deploy from a branch", Branch "main", Ordner "/ (root)". "Save".
+5. Nach 1 bis 2 Minuten ist die Seite erreichbar unter:
+   https://DEINNAME.github.io/beetplaner/
+6. Diese Adresse in Chrome auf dem Android-Handy öffnen. Menü (drei Punkte) > "App installieren"
+   oder "Zum Startbildschirm hinzufügen".
+
+Hinweise
+- Der Plan wird auf dem Gerät gespeichert (Browser-Speicher). Handy und PC gleichen sich nicht ab.
+  Zum Übertragen: "Sichern / Laden" > Als Datei speichern, am anderen Gerät Datei wählen.
+- Nach dem Löschen der Browserdaten ist der Plan weg. Sichere ihn deshalb ab und zu als Datei.
+- Updates: geänderte index.html im Repository ersetzen. Die App lädt sie beim nächsten Start mit Internet.
