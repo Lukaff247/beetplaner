@@ -14,148 +14,153 @@
 <style>
 html{-webkit-text-size-adjust:100%;color-scheme:light}
 body{margin:0}
-/* Layout: Seitenleiste (Beete, Pflanzen) | Zeichenfläche mit Zeitleiste | Eigenschaften. Beete sind Erde-Rechtecke, Bereiche sind getönte Pflanzflächen. */
+/* Layout: Seitenleiste (Beete, Pflanzen) | Zeichenfläche mit Zeitleiste | Eigenschaften. Stil: warm und weich, Erde, Gras und Sonne. */
 :root{
-  --bg:#f2f5ef; --surface:#ffffff; --surface2:#e8eee3; --fg:#1c261e; --muted:#5a695d; --line:#d0d9cb;
-  --accent:#2d6a3e; --accent-fg:#ffffff; --accent-soft:#d8ead9;
-  --soil:#dcc7a4; --soil-line:#8c6c3f; --ground:#e3eadb; --grid:rgba(60,80,60,.14); --grid-strong:rgba(60,80,60,.32);
-  --warn:#b3261e; --warn-soft:#f9dedc; --rl:48%; --rs:34%;
+  --bg:#f1f5e9; --surface:#fffefa; --surface2:#eef3e3; --fg:#26321f; --muted:#6b7a61; --line:#e0e7d2;
+  --accent:#3f8a4d; --accent-fg:#ffffff; --accent-soft:#dcefd2; --sun:#f0a92e;
+  --soil:#e3c99d; --soil-line:#b8905a; --ground:#e5f0d4; --grid:rgba(90,120,60,.10); --grid-strong:rgba(90,120,60,.24);
+  --warn:#c4483c; --warn-soft:#fbe3df; --rl:52%; --rs:36%;
+  --shadow:0 1px 2px rgba(70,80,40,.07),0 6px 18px rgba(70,80,40,.07);
   --font-body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   --font-head:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#111712; --surface:#1a221b; --surface2:#243026; --fg:#e3eae1; --muted:#9aa99c; --line:#33423a;
-  --accent:#7fc48f; --accent-fg:#0e1a11; --accent-soft:#25402b;
-  --soil:#5b4b34; --soil-line:#a98c5e; --ground:#172019; --grid:rgba(200,230,200,.10); --grid-strong:rgba(200,230,200,.26);
-  --warn:#ff8f86; --warn-soft:#4a2421; --rl:58%; --rs:66%; color-scheme:dark}}
+  --bg:#161d14; --surface:#1f2a1d; --surface2:#2a3827; --fg:#e8efdf; --muted:#a4b39a; --line:#34432f;
+  --accent:#8fd09b; --accent-fg:#10200f; --accent-soft:#2c4a2d; --sun:#f3c35a;
+  --soil:#6a563a; --soil-line:#b39366; --ground:#1a2518; --grid:rgba(210,235,200,.08); --grid-strong:rgba(210,235,200,.22);
+  --warn:#ff9a8f; --warn-soft:#4d2a26; --rl:60%; --rs:68%; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#111712; --surface:#1a221b; --surface2:#243026; --fg:#e3eae1; --muted:#9aa99c; --line:#33423a;
-  --accent:#7fc48f; --accent-fg:#0e1a11; --accent-soft:#25402b;
-  --soil:#5b4b34; --soil-line:#a98c5e; --ground:#172019; --grid:rgba(200,230,200,.10); --grid-strong:rgba(200,230,200,.26);
-  --warn:#ff8f86; --warn-soft:#4a2421; --rl:58%; --rs:66%; color-scheme:dark}
+  --bg:#161d14; --surface:#1f2a1d; --surface2:#2a3827; --fg:#e8efdf; --muted:#a4b39a; --line:#34432f;
+  --accent:#8fd09b; --accent-fg:#10200f; --accent-soft:#2c4a2d; --sun:#f3c35a;
+  --soil:#6a563a; --soil-line:#b39366; --ground:#1a2518; --grid:rgba(210,235,200,.08); --grid-strong:rgba(210,235,200,.22);
+  --warn:#ff9a8f; --warn-soft:#4d2a26; --rl:60%; --rs:68%; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark}
 *{box-sizing:border-box}
-body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--font-body);
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 28px}
-h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.2}
-h1{font-size:22px;letter-spacing:-.01em}
-h2{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;margin-bottom:8px}
-h3{font-size:16px;margin-bottom:6px}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:16px 32px}
+h1,h2,h3{font-family:var(--font-head);margin:0;line-height:1.25}
+h1{font-size:24px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:16px;font-weight:700;color:var(--fg);margin-bottom:10px}
+h3{font-size:17px;font-weight:700;margin-bottom:8px}
 .muted{color:var(--muted)}
-.small{font-size:12px}
+.small{font-size:12.5px}
 button,input,select,textarea{font:inherit;color:var(--fg)}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;display:inline-flex;align-items:center;gap:6px;line-height:1.2}
-.btn:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.btn{background:var(--surface);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;display:inline-flex;align-items:center;gap:6px;line-height:1.2;transition:background .15s,border-color .15s}
+.btn:hover{border-color:var(--accent);background:var(--surface2)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
-.btn.active{background:var(--accent-soft);border-color:var(--accent);font-weight:600}
-.btn.danger{color:var(--warn);border-color:var(--warn)}
-.btn.danger.armed{background:var(--warn);color:var(--surface)}
-input,select,textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:5px 7px;min-width:0;max-width:100%}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:700}
+.btn.primary:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.active{background:var(--accent-soft);border-color:var(--accent);font-weight:700}
+.btn.danger{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.btn.danger.armed{background:var(--warn);color:var(--surface);border-color:var(--warn)}
+input,select,textarea{background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0;max-width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 input[type=range]{padding:0;width:100%;accent-color:var(--accent)}
-input[type=checkbox]{accent-color:var(--accent)}
+input[type=checkbox]{accent-color:var(--accent);width:17px;height:17px;vertical-align:-3px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .top .grow{flex:1 1 auto}
-.tabs{display:flex;gap:4px}
-.status{font-size:12px;color:var(--muted)}
-.app{display:grid;grid-template-columns:262px minmax(0,1fr) 304px;gap:14px;align-items:start;margin-top:14px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
-.stack{display:flex;flex-direction:column;gap:14px;min-width:0}
-.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
-.hint{font-size:12.5px;color:var(--muted);margin:2px 0 10px}
-.cvwrap{background:var(--ground);border-radius:6px}
+.tabs{display:flex;gap:6px}
+.status{font-size:13px;color:var(--muted)}
+.app{display:grid;grid-template-columns:268px minmax(0,1fr) 308px;gap:16px;align-items:start;margin-top:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:16px;min-width:0;box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.hint{font-size:13.5px;color:var(--muted);margin:2px 0 12px}
+.cvwrap{background:var(--ground);border-radius:16px;overflow:hidden}
 svg.cv{display:block;width:100%;height:auto;max-height:72vh;touch-action:none;user-select:none;-webkit-user-select:none;font-family:var(--font-body)}
 svg.cv.t-plant,svg.cv.t-sketch{cursor:crosshair}
 .gridline{stroke:var(--grid);stroke-width:1;vector-effect:non-scaling-stroke;fill:none}
 .gridline.strong{stroke:var(--grid-strong)}
 .world{fill:none;stroke:var(--grid-strong);stroke-width:1;vector-effect:non-scaling-stroke}
-.bed{fill:var(--soil);stroke:var(--soil-line);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:move}
+.bed{fill:var(--soil);stroke:var(--soil-line);stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:move;rx:8px}
 svg.t-plant .bed,svg.t-sketch .bed{cursor:crosshair}
-.bed.sel{stroke:var(--accent);stroke-width:3}
-.bedname{fill:var(--fg);font-weight:600;pointer-events:none}
+.bed.sel{stroke:var(--accent);stroke-width:3.5}
+.bedname{fill:var(--fg);font-weight:700;pointer-events:none}
 .bedsub{fill:var(--muted);pointer-events:none}
-.reg{fill:hsl(var(--h) 52% var(--rl) / .42);stroke:hsl(var(--h) 45% var(--rs));stroke-width:1.25;vector-effect:non-scaling-stroke;cursor:move}
+.bedname,.bedsub{paint-order:stroke;stroke:var(--ground);stroke-width:3px;stroke-linejoin:round}
+.reg{fill:hsl(var(--h) 55% var(--rl) / .45);stroke:hsl(var(--h) 45% var(--rs));stroke-width:1.25;vector-effect:non-scaling-stroke;cursor:move;rx:6px}
 svg.t-plant .reg{cursor:crosshair}
-.reg.sel{stroke:var(--accent);stroke-width:2.5}
+.reg.sel{stroke:var(--accent);stroke-width:3}
 .reg.bad{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:6 3}
 .reg.zero{fill:var(--warn-soft);stroke:var(--warn)}
-.reg.draft{stroke-dasharray:5 3;fill:hsl(var(--h) 52% var(--rl) / .3);pointer-events:none}
+.reg.draft{stroke-dasharray:5 3;fill:hsl(var(--h) 55% var(--rl) / .3);pointer-events:none}
 .reg.ghost{fill:none;stroke-dasharray:3 4;stroke-width:1;opacity:.55}
 .emo,.dot,.lbl,.ruler{pointer-events:none}
 .emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .dot{fill:hsl(var(--h) 55% var(--rs))}
-.lbl{fill:var(--fg);font-weight:600;paint-order:stroke;stroke:var(--soil);stroke-width:3px;stroke-linejoin:round}
-.ruler{fill:var(--muted)}
-.handle{fill:var(--surface);stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke}
-.sketch{fill:var(--accent-soft);fill-opacity:.6;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 3;vector-effect:non-scaling-stroke;pointer-events:none}
-.list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
-.item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:6px;padding:4px 6px;border-radius:6px;border:1px solid transparent;background:none;text-align:left;width:100%}
+.lbl{fill:var(--fg);font-weight:700;paint-order:stroke;stroke:var(--soil);stroke-width:3px;stroke-linejoin:round}
+.ruler{fill:var(--muted);opacity:.5}
+.handle{fill:var(--surface);stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;rx:2px}
+.sketch{fill:var(--accent-soft);fill-opacity:.6;stroke:var(--accent);stroke-width:2;stroke-dasharray:6 3;vector-effect:non-scaling-stroke;pointer-events:none;rx:8px}
+.list{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;border:1.5px solid transparent;background:none;text-align:left;width:100%}
 .item:hover{background:var(--surface2)}
 .item.active{background:var(--accent-soft);border-color:var(--accent)}
-.item .ic{font-size:18px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.item .ic{font-size:20px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 .item .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.item .mt{font-size:11.5px;color:var(--muted);white-space:nowrap}
-.iconbtn{border:none;background:none;padding:3px 5px;border-radius:5px;color:var(--muted)}
+.item .mt{font-size:12px;color:var(--muted);white-space:nowrap}
+.iconbtn{border:none;background:none;padding:5px 8px;border-radius:10px;color:var(--muted)}
 .iconbtn:hover{background:var(--surface2);color:var(--fg)}
 .row{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-.field{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);min-width:0}
-.field input,.field select{font-size:14px}
-.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:8px 0}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);min-width:0}
+.field input,.field select{font-size:15px;color:var(--fg)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:10px 0}
 .fields .wide{grid-column:1/-1}
-.big{font-family:var(--font-head);font-size:22px;font-weight:700;color:var(--accent);line-height:1.15}
+.big{font-family:var(--font-head);font-size:23px;font-weight:800;color:var(--accent);line-height:1.2}
 .warn{color:var(--warn);font-weight:600}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.seg button{border:none;background:var(--surface);padding:5px 10px;border-right:1px solid var(--line)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:none;background:var(--surface);padding:7px 12px;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:none}
-.seg button.on{background:var(--accent-soft);font-weight:600}
-dl.kv{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:8px 0;font-size:13px}
+.seg button.on{background:var(--accent-soft);font-weight:700}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0;font-size:14px}
 dl.kv dt{color:var(--muted)} dl.kv dd{margin:0;text-align:right}
-table.tot{width:100%;border-collapse:collapse;font-size:13px}
-table.tot td{padding:3px 4px;border-bottom:1px solid var(--line)}
+table.tot{width:100%;border-collapse:collapse;font-size:14px}
+table.tot td{padding:5px 4px;border-bottom:1px solid var(--line)}
 table.tot td:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.sep{height:1px;background:var(--line);margin:12px 0;border:none}
-.tl-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
-.months{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 2px}
+.sep{height:1px;background:var(--line);margin:14px 0;border:none}
+.tl-head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.months{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:0 2px}
 #gantt svg{display:block;width:100%;height:auto;font-family:var(--font-body)}
-.gbar{fill:hsl(var(--h) 52% var(--rl))}
+.gbar{fill:hsl(var(--h) 55% var(--rl));rx:3px}
 .gbar.grow{opacity:.45}
 .gbar.anz{fill:none;stroke:hsl(var(--h) 45% var(--rs));stroke-dasharray:3 2;stroke-width:1.2}
 .gtxt{fill:var(--fg);font-size:12.5px}
 .gmon{stroke:var(--grid-strong);stroke-width:1}
 .gmont{fill:var(--muted);font-size:11px}
-.gst{stroke:var(--warn);stroke-width:2}
+.gst{stroke:var(--sun);stroke-width:3}
 .gbad{fill:var(--warn)}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;z-index:20;max-width:90vw}
-dialog{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(560px,92vw)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:20;max-width:90vw;box-shadow:var(--shadow)}
+dialog{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:20px;padding:20px;width:min(560px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(30,40,20,.45)}
 dialog textarea{width:100%;height:200px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-@media (max-width:1100px){.app{grid-template-columns:250px minmax(0,1fr)}.app .inspector{grid-column:1/-1}}
-@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.app .stack.main{order:-1}.fields{grid-template-columns:1fr 1fr}}
+@media (max-width:1100px){.app{grid-template-columns:254px minmax(0,1fr)}.app .inspector{grid-column:1/-1}}
+@media (max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.app .stack.main{order:-1}.fields{grid-template-columns:1fr 1fr}.panel{padding:14px;border-radius:18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 svg.cv.t-pan{cursor:grab}
 .toolbar select{max-width:210px}
 .toolbar .sp{flex:1 1 auto}
 .btn.sq{min-width:36px;justify-content:center;font-weight:700}
-@media (max-width:760px){.btn,.toolbar select,.seg button{min-height:40px}}
+@media (max-width:760px){.btn,.toolbar select,.seg button{min-height:42px}}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>Beetplaner Garten</h1>
+  <h1><span aria-hidden="true">🌱</span> Beetplaner</h1>
   <div class="tabs" role="tablist" aria-label="Ansicht">
-    <button class="btn" id="tabGarden" role="tab">Garten</button>
-    <button class="btn" id="tabBed" role="tab">Beet bearbeiten</button>
+    <button class="btn" id="tabGarden" role="tab">🏡 Garten</button>
+    <button class="btn" id="tabBed" role="tab">🪴 Beet bearbeiten</button>
   </div>
   <span class="grow"></span>
   <span class="status" id="saveState" aria-live="polite"></span>
-  <button class="btn" id="btnData">Sichern / Laden</button>
+  <button class="btn" id="btnUndo" disabled title="Letzte Änderung rückgängig machen (Strg+Z)">↶ Rückgängig</button>
+  <button class="btn" id="btnData">Sichern &amp; Laden</button>
 </header>
 
 <div class="app">
   <aside class="stack side">
     <section class="panel" aria-labelledby="hBeete">
-      <h2 id="hBeete">Beete</h2>
+      <h2 id="hBeete">Meine Beete</h2>
       <ul class="list" id="bedList"></ul>
       <hr class="sep">
       <form id="bedForm" class="row" autocomplete="off">
@@ -166,15 +171,15 @@ svg.cv.t-pan{cursor:grab}
       </form>
       <hr class="sep">
       <div class="row">
-        <label class="field" style="flex:1 1 70px">Garten Breite (m)<input id="gwIn" type="number" min="3" max="60" step="0.5"></label>
-        <label class="field" style="flex:1 1 70px">Garten Tiefe (m)<input id="ghIn" type="number" min="3" max="60" step="0.5"></label>
+        <label class="field" style="flex:1 1 70px">Gartenbreite (m)<input id="gwIn" type="number" min="3" max="60" step="0.5"></label>
+        <label class="field" style="flex:1 1 70px">Gartentiefe (m)<input id="ghIn" type="number" min="3" max="60" step="0.5"></label>
       </div>
     </section>
     <section class="panel" aria-labelledby="hPfl">
-      <h2 id="hPfl">Pflanzen</h2>
-      <input id="plSearch" type="search" placeholder="Suchen" aria-label="Pflanzen suchen" style="width:100%;margin-bottom:8px">
+      <h2 id="hPfl">Pflanzen &amp; Sorten</h2>
+      <input id="plSearch" type="search" placeholder="Sorte suchen …" aria-label="Pflanzen suchen" style="width:100%;margin-bottom:8px">
       <ul class="list" id="plantList"></ul>
-      <button class="btn" id="newPlant" style="margin-top:8px;width:100%;justify-content:center">Neue Sorte</button>
+      <button class="btn" id="newPlant" style="margin-top:8px;width:100%;justify-content:center">+ Eigene Sorte anlegen</button>
     </section>
   </aside>
 
@@ -186,8 +191,8 @@ svg.cv.t-pan{cursor:grab}
     </section>
     <section class="panel" aria-labelledby="hTl">
       <div class="tl-head">
-        <h2 id="hTl" style="margin:0">Zeitverlauf</h2>
-        <label><input type="checkbox" id="useS"> Nur zeigen, was am Stichtag im Beet steht</label>
+        <h2 id="hTl" style="margin:0">Was wächst wann?</h2>
+        <label><input type="checkbox" id="useS"> Nur zeigen, was an diesem Tag im Beet steht</label>
         <strong id="sdate"></strong>
       </div>
       <input type="range" id="srange" min="1" max="365" step="1" aria-label="Stichtag im Jahr">
@@ -317,6 +322,19 @@ function valid(s) { return s && Array.isArray(s.beds) && Array.isArray(s.plants)
 
 let state = loadLocal() || defaultState();
 
+/* ---------- Rückgängig ---------- */
+const hist = []; let lastSnap = '';
+const dataSnap = () => JSON.stringify({ beds: state.beds, regions: state.regions, plants: state.plants, gw: state.gw, gh: state.gh, example: state.example });
+function resetHistory() { hist.length = 0; lastSnap = dataSnap(); }
+function pushHist() { const cur = dataSnap(); if (cur === lastSnap) return; hist.push(lastSnap); if (hist.length > 60) hist.shift(); lastSnap = cur; }
+function undo() {
+  if (ui.drag || ui.pinch) return;
+  if (!hist.length) { toast('Nichts zum Rückgängigmachen.'); return; }
+  const prev = hist.pop(), d = JSON.parse(prev);
+  Object.assign(state, { beds: d.beds, regions: d.regions, plants: d.plants, gw: d.gw, gh: d.gh, example: d.example });
+  lastSnap = prev; ui.draft = null; scheduleSave(); renderAll(); toast('Letzte Änderung rückgängig gemacht.');
+}
+
 const ui = { view: 'garden', bedId: null, selBed: null, selReg: null, tool: 'select', plantId: null, inspPlant: null, search: '', draft: null, drag: null, zoom: 1, panX: 0, panY: 0, base: [0, 0, 1, 1], zKey: '', pinch: null };
 const pointers = new Map();
 
@@ -405,7 +423,7 @@ async function initDb() {
       const d = snap.data();
       if (d && d.json && (d.updatedAt || 0) > (state.updatedAt || 0)) {
         const s = JSON.parse(d.json);
-        if (valid(s)) { state = s; try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* */ } ui.selBed = ui.selReg = null; ui.bedId = null; ui.view = 'garden'; renderAll(); }
+        if (valid(s)) { state = s; resetHistory(); try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* */ } ui.selBed = ui.selReg = null; ui.bedId = null; ui.view = 'garden'; renderAll(); }
       }
     }
     dbDoc = doc;
@@ -413,7 +431,7 @@ async function initDb() {
     if (state.updatedAt && !snap.exists) flush();
   } catch (e) { setStatus('Gespeichert (auf diesem Gerät)'); }
 }
-function commit() { scheduleSave(); renderAll(); }
+function commit() { pushHist(); scheduleSave(); renderAll(); }
 
 /* ---------- Toast ---------- */
 let toastT = null;
@@ -630,7 +648,10 @@ function onDown(e) {
     } else if (kind === 'bhandle') {
       const b = bedById(ui.selBed); ui.drag = { type: 'bresize', id: b.id };
     } else if (kind === 'bed') {
-      const b = bedById(hit.dataset.id); ui.selBed = b.id; ui.inspPlant = null;
+      const b = bedById(hit.dataset.id), now = Date.now();
+      if (ui.lastTap && ui.lastTap.id === b.id && now - ui.lastTap.t < 450) { ui.lastTap = null; pointers.delete(e.pointerId); openBed(b.id); e.preventDefault(); return; }
+      ui.lastTap = { id: b.id, t: now };
+      ui.selBed = b.id; ui.inspPlant = null;
       ui.drag = { type: 'bmove', id: b.id, ox: b.x, oy: b.y, sx: p.x, sy: p.y, moved: false };
       renderInspector(); renderSide();
     } else { ui.selBed = null; ui.inspPlant = null; renderInspector(); renderSide(); started = false; }
@@ -726,7 +747,7 @@ function renderSide() {
   for (const b of state.beds) {
     const li = h('li');
     const btn = h('button', { class: 'item' + (ui.selBed === b.id ? ' active' : ''), onclick: () => { ui.selBed = b.id; ui.inspPlant = null; if (ui.view === 'bed') { ui.bedId = b.id; ui.selReg = null; } renderAll(); }, ondblclick: () => openBed(b.id) },
-      h('span', { class: 'ic', text: '▭' }), h('span', { class: 'nm', text: b.name }), h('span', { class: 'mt', text: nf(b.w / 100, 2) + '×' + nf(b.h / 100, 2) + ' m' }));
+      h('span', { class: 'ic', text: '🟫' }), h('span', { class: 'nm', text: b.name }), h('span', { class: 'mt', text: nf(b.w / 100, 2) + '×' + nf(b.h / 100, 2) + ' m' }));
     li.append(btn); bl.append(li);
   }
   if (!state.beds.length) bl.append(h('li', { class: 'muted small', text: 'Noch kein Beet. Lege eines an oder skizziere es im Garten.' }));
@@ -739,7 +760,7 @@ function renderPlantList() {
   const list = state.plants.filter(p => !q || pname(p).toLowerCase().includes(q));
   for (const p of list) {
     const li = h('li', { style: 'display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center' });
-    li.append(h('button', { class: 'item' + (ui.plantId === p.id && ui.tool === 'plant' ? ' active' : ''), title: 'Zum Einzeichnen wählen', onclick: () => pickPlant(p.id) },
+    li.append(h('button', { class: 'item' + (ui.plantId === p.id && ui.tool === 'plant' ? ' active' : ''), title: 'Zum Bepflanzen wählen', onclick: () => pickPlant(p.id) },
       h('span', { class: 'ic', text: p.icon }), h('span', { class: 'nm', text: pname(p) }), h('span', { class: 'mt', text: p.inRow + ' × ' + p.rowDist })));
     li.append(h('button', { class: 'iconbtn', 'aria-label': pname(p) + ' bearbeiten', title: 'Sorte bearbeiten', onclick: () => { ui.inspPlant = p.id; ui.selReg = null; renderInspector(); renderCanvas(); } }, '✎'));
     pl.append(li);
@@ -749,27 +770,33 @@ function renderPlantList() {
 
 /* ---------- Werkzeugleiste ---------- */
 function renderToolbar() {
+  $('#btnUndo').disabled = !hist.length;
   const tb = $('#toolbar'); tb.replaceChildren();
   const tool = (id, label, on, dis) => h('button', { class: 'btn' + (ui.tool === id ? ' active' : ''), disabled: dis, onclick: () => setTool(id), 'aria-pressed': ui.tool === id ? 'true' : 'false' }, label);
   tb.append(tool('select', 'Auswählen'));
-  if (ui.view === 'garden') tb.append(tool('sketch', 'Beet skizzieren'));
-  tb.append(tool('plant', ui.tool === 'plant' && plantById(ui.plantId) ? 'Einzeichnen: ' + plantById(ui.plantId).icon + ' ' + pname(plantById(ui.plantId)) : 'Pflanzen einzeichnen', 0, !state.beds.length));
-  tb.append(tool('pan', 'Hand'));
+  if (ui.view === 'garden') tb.append(tool('sketch', '✏️ Neues Beet zeichnen'));
+  tb.append(tool('plant', ui.tool === 'plant' && plantById(ui.plantId) ? 'Bepflanzen mit ' + plantById(ui.plantId).icon + ' ' + pname(plantById(ui.plantId)) : '🌱 Bepflanzen', 0, !state.beds.length));
+  tb.append(tool('pan', '✋ Verschieben'));
   tb.append(h('button', { class: 'btn sq', 'aria-label': 'Vergrößern', title: 'Vergrößern', onclick: () => zoomCenter(1.4) }, '+'));
   tb.append(h('button', { class: 'btn sq', 'aria-label': 'Verkleinern', title: 'Verkleinern', onclick: () => zoomCenter(1 / 1.4) }, '−'));
-  tb.append(h('button', { class: 'btn', title: 'Ganze Fläche zeigen', onclick: zoomReset }, 'Ganz'));
+  tb.append(h('button', { class: 'btn', title: 'Ganze Fläche zeigen', onclick: zoomReset }, 'Alles zeigen'));
   const ps = h('select', { id: 'tbPlant', 'aria-label': 'Pflanze wählen' }, h('option', { value: '', text: 'Pflanze wählen …' }),
     ...state.plants.map(p => h('option', { value: p.id, text: p.icon + ' ' + pname(p) })));
   ps.value = ui.plantId || '';
   ps.addEventListener('change', () => { if (ps.value) pickPlant(ps.value); });
   tb.append(ps);
-  if (ui.view === 'bed') tb.append(h('button', { class: 'btn', onclick: openGarden }, '← Zum Garten'));
-  const hint = { 'garden/pan': 'Mit einem Finger oder der Maus die Ansicht verschieben. Zwei Finger zoomen, am Rechner Strg + Mausrad.', 'bed/pan': 'Mit einem Finger oder der Maus die Ansicht verschieben. Zwei Finger zoomen, am Rechner Strg + Mausrad.',
-    'garden/select': 'Beet anklicken zum Auswählen, ziehen zum Verschieben, Ecke unten rechts zum Vergrößern. Doppelklick öffnet das Beet.',
-    'garden/sketch': 'Mit gedrückter Maustaste oder dem Finger ein Rechteck aufziehen, um ein neues Beet zu skizzieren (Raster 10 cm).',
+  if (ui.view === 'bed') tb.append(h('button', { class: 'btn', onclick: openGarden }, '← Zurück zum Garten'));
+  if (ui.view === 'bed' && bedById(ui.bedId)) {
+    const n = regionsOf(ui.bedId).length;
+    const cb = confirmBtn('Beet leeren', () => { state.regions = state.regions.filter(r => r.bedId !== ui.bedId); ui.selReg = null; commit(); toast('Beet geleert. Mit „Rückgängig“ holst du es zurück.'); }, 'Wirklich leeren?');
+    cb.disabled = !n; tb.append(cb);
+  }
+  const hint = { 'garden/pan': 'Schiebe die Ansicht mit einem Finger oder der Maus. Mit zwei Fingern zoomst du, am Rechner mit Strg und Mausrad.', 'bed/pan': 'Schiebe die Ansicht mit einem Finger oder der Maus. Mit zwei Fingern zoomst du, am Rechner mit Strg und Mausrad.',
+    'garden/select': 'Tippe ein Beet an, um es auszuwählen. Ziehen verschiebt es, an der Ecke unten rechts änderst du die Größe. Doppelklick oder Doppeltipp öffnet das Beet.',
+    'garden/sketch': 'Ziehe mit gedrückter Maustaste oder dem Finger ein Rechteck auf. So entsteht ein neues Beet.',
     'garden/plant': 'Wähle ein Beet und eine Pflanze.',
-    'bed/select': 'Bereich anklicken, ziehen zum Verschieben, Griffe zum Anpassen. Pflanze links wählen, dann einen neuen Bereich aufziehen.',
-    'bed/plant': 'Mit gedrückter Maustaste oder dem Finger einen Bereich aufziehen (Raster 5 cm). Die Pflanzenzahl ergibt sich aus den Abständen. Zwei Finger zoomen.' }[ui.view + '/' + ui.tool];
+    'bed/select': 'Tippe eine Fläche an, um sie zu ändern. Zum Verschieben ziehen, an den Griffen passt du sie an. Zum Bepflanzen wähle links eine Pflanze.',
+    'bed/plant': 'Ziehe mit der Maus oder dem Finger eine Fläche auf. Wie viele Pflanzen hineinpassen, rechnet der Planer aus den Abständen aus.' }[ui.view + '/' + ui.tool];
   $('#hint').textContent = hint || '';
   $('#tabGarden').className = 'btn' + (ui.view === 'garden' ? ' active' : '');
   const hasBed = !!(ui.bedId || ui.selBed || state.beds.length);
@@ -778,12 +805,12 @@ function renderToolbar() {
 }
 
 /* ---------- Eigenschaften ---------- */
-function confirmBtn(label, fn) {
+function confirmBtn(label, fn, armed) {
   const b = h('button', { class: 'btn danger', type: 'button', text: label });
   let t = null;
   b.addEventListener('click', () => {
     if (b.classList.contains('armed')) { clearTimeout(t); fn(); return; }
-    b.classList.add('armed'); b.textContent = 'Wirklich löschen?';
+    b.classList.add('armed'); b.textContent = armed || 'Wirklich löschen?';
     t = setTimeout(() => { b.classList.remove('armed'); b.textContent = label; }, 3000);
   });
   return b;
@@ -809,6 +836,7 @@ function inspBed(b) {
     h('dt', { text: 'Bereiche' }), h('dd', { text: rs.length }), h('dt', { text: 'Pflanzen gesamt' }), h('dd', { text: bedTotal(b.id) })));
   const row = h('div', { class: 'row' });
   row.append(h('button', { class: 'btn primary', onclick: () => openBed(b.id) }, 'Beet bearbeiten'));
+  { const cl = confirmBtn('Beet leeren', () => { state.regions = state.regions.filter(r => r.bedId !== b.id); ui.selReg = null; commit(); toast('Beet geleert. Mit „Rückgängig“ holst du es zurück.'); }, 'Wirklich leeren?'); cl.disabled = !rs.length; row.append(cl); }
   row.append(confirmBtn('Beet löschen', () => {
     state.regions = state.regions.filter(r => r.bedId !== b.id); state.beds = state.beds.filter(x => x.id !== b.id);
     ui.selBed = null; if (ui.bedId === b.id) { ui.bedId = null; ui.view = 'garden'; } commit();
@@ -820,7 +848,7 @@ function inspRegion(r) {
   const p = plantById(r.plantId), lay = layoutOf(r), P = period(r), bed = bedById(r.bedId);
   const root = h('div');
   root.append(h('h3', { text: p.icon + ' ' + pname(p) }));
-  root.append(h('div', { class: lay.total ? 'big' : 'big warn', text: lay.total ? lay.rows + ' Reihe' + (lay.rows > 1 ? 'n' : '') + ' × ' + lay.per + ' = ' + lay.total + ' Pflanzen' : 'Bereich zu klein für die Abstände' }));
+  root.append(h('div', { class: lay.total ? 'big' : 'big warn', text: lay.total ? lay.rows + ' Reihe' + (lay.rows > 1 ? 'n' : '') + ' × ' + lay.per + ' = ' + lay.total + ' Pflanzen' : 'Zu klein für diese Pflanze' }));
   root.append(h('div', { class: 'muted small', text: 'Abstand ' + lay.inRow + ' cm in der Reihe, ' + lay.rowDist + ' cm zwischen den Reihen · ' + nf(r.w * r.h / 1e4, 2) + ' m²' }));
   const sel = h('select', { id: 'rPlant', 'aria-label': 'Sorte' });
   for (const q of state.plants.slice().sort((a, b) => pname(a).localeCompare(pname(b), 'de'))) sel.append(h('option', { value: q.id, text: q.icon + ' ' + pname(q) }));
@@ -837,7 +865,7 @@ function inspRegion(r) {
   f.append(num('Länge (cm)', r.w, v => { if (v >= 5) { r.w = clamp(Math.round(v), 5, bed.w - r.x); commit(); } }));
   f.append(num('Breite (cm)', r.h, v => { if (v >= 5) { r.h = clamp(Math.round(v), 5, bed.h - r.y); commit(); } }));
   root.append(f);
-  root.append(h('div', { class: 'muted small', text: 'Leere Abstandsfelder verwenden die Werte der Sorte.' }));
+  root.append(h('div', { class: 'muted small', text: 'Leere Felder nehmen die üblichen Werte der Sorte.' }));
   root.append(h('hr', { class: 'sep' }));
   const dt = h('input', { type: 'date', value: r.start, id: 'rStart' });
   dt.addEventListener('change', () => { if (dt.value) { r.start = dt.value; commit(); } });
@@ -847,7 +875,7 @@ function inspRegion(r) {
   kv.append(h('dt', { text: 'Ernte ab' }), h('dd', { text: fmtDY(toISO(P.hf)) }), h('dt', { text: 'Ernte bis' }), h('dd', { text: fmtDY(toISO(P.e)) }));
   root.append(kv);
   const cf = conflicts().map.get(r.id);
-  if (cf) for (const c of cf) root.append(h('p', { class: 'warn small', text: 'Überlappt zeitlich mit ' + pname(plantById(c.other.plantId)) + ' (' + c.days + ' Tage). Pflanzung später legen oder Fläche trennen.' }));
+  if (cf) for (const c of cf) root.append(h('p', { class: 'warn small', text: 'Steht ' + c.days + ' Tage gleichzeitig mit ' + pname(plantById(c.other.plantId)) + ' am selben Platz. Pflanze später oder trenne die Flächen.' }));
   const row = h('div', { class: 'row', style: 'margin-top:10px' });
   row.append(h('button', { class: 'btn', onclick: () => {
     const c = Object.assign({}, r, { id: 'r' + uid(), x: clamp(r.x + 10, 0, bed.w - r.w), y: clamp(r.y + 10, 0, bed.h - r.h) });
@@ -887,13 +915,13 @@ function inspPlant(p) {
 }
 function inspOverview() {
   const root = h('div');
-  root.append(h('h3', { text: 'Gesamtplan' }));
+  root.append(h('h3', { text: 'Dein Garten im Überblick' }));
   const tot = new Map();
   for (const r of state.regions) tot.set(r.plantId, (tot.get(r.plantId) || 0) + layoutOf(r).total);
   const rows = [...tot.entries()].map(([id, n]) => [plantById(id), n]).filter(x => x[0]).sort((a, b) => pname(a[0]).localeCompare(pname(b[0]), 'de'));
-  if (!rows.length) root.append(h('p', { class: 'muted', text: 'Noch keine Pflanzen eingezeichnet. Wähle ein Beet (Doppelklick), links eine Pflanze und ziehe einen Bereich auf.' }));
+  if (!rows.length) root.append(h('p', { class: 'muted', text: 'Noch ist nichts gepflanzt. Öffne ein Beet per Doppelklick, wähle links eine Pflanze und ziehe eine Fläche auf.' }));
   else {
-    root.append(h('p', { class: 'muted small', text: 'Pflanzenbedarf über das ganze Jahr:' }));
+    root.append(h('p', { class: 'muted small', text: 'Diese Pflanzen brauchst du in diesem Jahr:' }));
     const t = h('table', { class: 'tot' });
     for (const [p, n] of rows) t.append(h('tr', {}, h('td', { text: p.icon + ' ' + pname(p) }), h('td', { text: n })));
     t.append(h('tr', {}, h('td', { text: 'Summe', style: 'font-weight:600' }), h('td', { text: rows.reduce((a, x) => a + x[1], 0), style: 'font-weight:600' })));
@@ -902,8 +930,8 @@ function inspOverview() {
   const cf = conflicts().list;
   if (cf.length) {
     root.append(h('hr', { class: 'sep' }));
-    root.append(h('p', { class: 'warn', text: cf.length + ' Überlappung' + (cf.length > 1 ? 'en' : '') + ' (Fläche und Zeit)' }));
-    for (const c of cf.slice(0, 6)) root.append(h('p', { class: 'small', text: bedById(c.a.bedId).name + ': ' + pname(plantById(c.a.plantId)) + ' und ' + pname(plantById(c.b.plantId)) + ', ' + c.days + ' Tage' }));
+    root.append(h('p', { class: 'warn', text: cf.length + (cf.length > 1 ? ' Plätze sind' : ' Platz ist') + ' doppelt belegt' }));
+    for (const c of cf.slice(0, 6)) root.append(h('p', { class: 'small', text: bedById(c.a.bedId).name + ': ' + pname(plantById(c.a.plantId)) + ' und ' + pname(plantById(c.b.plantId)) + ', ' + c.days + ' Tage gleichzeitig' }));
   }
   if (state.example && state.regions.length) {
     root.append(h('hr', { class: 'sep' }));
@@ -931,14 +959,14 @@ function renderTimeline() {
   rng.value = Math.round((toD(state.stichtag) - toD(state.year + '-01-01')) / DAY) + 1;
   rng.disabled = !state.useStichtag;
   $('#useS').checked = state.useStichtag;
-  $('#sdate').textContent = state.useStichtag ? 'Stichtag ' + stichtagLabel() : '';
+  $('#sdate').textContent = state.useStichtag ? 'Ansicht für den ' + stichtagLabel() : '';
   renderGantt();
 }
 function renderGantt() {
   const box = $('#gantt'); box.replaceChildren();
-  if (ui.view !== 'bed' || !bedById(ui.bedId)) { box.append(h('p', { class: 'muted small', text: 'Im Beet-Detail zeigt der Zeitstrahl alle Kulturen dieses Beets nacheinander.' })); return; }
+  if (ui.view !== 'bed' || !bedById(ui.bedId)) { box.append(h('p', { class: 'muted small', text: 'Öffne ein Beet, dann siehst du hier, was nacheinander darin wächst.' })); return; }
   const regs = regionsOf(ui.bedId).slice().sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
-  if (!regs.length) { box.append(h('p', { class: 'muted small', text: 'In diesem Beet ist noch nichts eingezeichnet.' })); return; }
+  if (!regs.length) { box.append(h('p', { class: 'muted small', text: 'In diesem Beet ist noch nichts gepflanzt.' })); return; }
   const y0 = toD(state.year + '-01-01'), n = daysInYear(state.year), L = 200, R = 990, rowH = 22, top = 22, H = top + regs.length * rowH + 6;
   const X = t => L + clamp((t - y0) / DAY / n, 0, 1) * (R - L);
   const svg = sv('svg', { viewBox: '0 0 1000 ' + H, role: 'img', 'aria-label': 'Zeitstrahl der Kulturen' });
@@ -963,7 +991,7 @@ function renderGantt() {
   if (state.useStichtag) { const x = X(toD(state.stichtag)); svg.append(sv('line', { class: 'gst', x1: x, y1: top - 4, x2: x, y2: H })); }
   svg.addEventListener('click', e => { const g = e.target.closest('g[data-id]'); if (g) { ui.selReg = g.dataset.id; ui.inspPlant = null; ui.tool = 'select'; renderAll(); } });
   box.append(svg);
-  box.append(h('p', { class: 'muted small', style: 'margin:6px 0 0', text: 'Gestrichelt: Anzucht drinnen · hell: Wachstum · kräftig: Ernte' }));
+  box.append(h('p', { class: 'muted small', style: 'margin:6px 0 0', text: 'Gestrichelt: Vorziehen im Haus · hell: wächst · kräftig: Erntezeit' }));
 }
 
 /* ---------- alles ---------- */
@@ -1033,9 +1061,10 @@ function init() {
     state.gw = clamp(w || state.gw, minW, 6000); state.gh = clamp(g || state.gh, minH, 6000); commit(); };
   $('#gwIn').addEventListener('change', world); $('#ghIn').addEventListener('change', world);
   $('#useS').addEventListener('change', e => { state.useStichtag = e.target.checked; commit(); });
-  $('#srange').addEventListener('input', e => { state.stichtag = addDays(state.year + '-01-01', +e.target.value - 1); $('#sdate').textContent = 'Stichtag ' + stichtagLabel(); scheduleCanvas(); renderGantt(); });
+  $('#srange').addEventListener('input', e => { state.stichtag = addDays(state.year + '-01-01', +e.target.value - 1); $('#sdate').textContent = 'Ansicht für den ' + stichtagLabel(); scheduleCanvas(); renderGantt(); });
   $('#srange').addEventListener('change', () => scheduleSave());
   $('#btnData').addEventListener('click', openDlg);
+  $('#btnUndo').addEventListener('click', undo);
   $('#dlgClose').addEventListener('click', () => $('#dlg').close());
   $('#dlgSave').addEventListener('click', saveFile);
   $('#dlgCopy').addEventListener('click', async () => { const t = $('#dlgText'); try { await navigator.clipboard.writeText(t.value); $('#dlgMsg').textContent = ''; toast('Kopiert.'); } catch (e) { t.focus(); t.select(); $('#dlgMsg').textContent = 'Text ist markiert, bitte mit Strg+C kopieren.'; } });
@@ -1043,11 +1072,13 @@ function init() {
   $('#dlgFile').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadFromText(String(rd.result)); rd.readAsText(f); e.target.value = ''; });
   document.addEventListener('keydown', e => {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target.tagName || ''))) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
     if (e.key === 'Escape') { ui.tool = 'select'; ui.selReg = null; ui.draft = null; ui.drag = null; renderAll(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.view === 'bed' && ui.selReg) { state.regions = state.regions.filter(r => r.id !== ui.selReg); ui.selReg = null; commit(); e.preventDefault(); }
   });
   if (window.ResizeObserver) { let lastW = 0; new ResizeObserver(() => { const w = svg.clientWidth; if (Math.abs(w - lastW) > 2) { lastW = w; scheduleCanvas(); } }).observe(svg); }
   setStatus(loadLocal() ? 'Gespeichert (auf diesem Gerät)' : '');
+  resetHistory();
   renderAll();
   initDb();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) { /* */ }

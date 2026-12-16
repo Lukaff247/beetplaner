@@ -6,7 +6,7 @@ Beetplaner Garten - Veröffentlichung mit GitHub Pages
    hineinziehen (index.html, manifest.json, sw.js, icon-192.png, icon-512.png). "Commit changes".
 4. Settings > Pages > Source: "Deploy from a branch", Branch "main", Ordner "/ (root)". "Save".
 5. Nach 1 bis 2 Minuten ist die Seite erreichbar unter:
-   https://Lukaff247.github.io/beetplaner/
+   https://DEINNAME.github.io/beetplaner/
 6. Diese Adresse in Chrome auf dem Android-Handy öffnen. Menü (drei Punkte) > "App installieren"
    oder "Zum Startbildschirm hinzufügen".
 
